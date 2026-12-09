@@ -2,15 +2,16 @@ import { clamp } from './math'
 import type { Placement } from './types'
 
 export interface PlaceConfig {
-  /** Container width in points. */
+  /** Container size in points. */
   width: number
+  height: number
   horizontalThreshold: number
   verticalThreshold: number
   /** Degrees, reached at half the container width. */
   maxRotation: number
   /** Scale lost per stack position. */
   stackScale: number
-  /** Points moved down per stack position. */
+  /** Points each card peeks out below the one in front of it. */
   stackSeparation: number
 }
 
@@ -43,7 +44,9 @@ export function place(depth: number, x: number, y: number, config: PlaceConfig, 
 export function rest(position: number, config: PlaceConfig, out: Placement): Placement {
   const p = position < 0 ? 0 : position
   out.tx = 0
-  out.ty = config.stackSeparation * p
+  // Scaling about the centre pulls the bottom edge up by half the lost height, so move down by that too: the
+  // card then shows `stackSeparation` points below the one in front.
+  out.ty = p * (config.stackSeparation + (config.height * config.stackScale) / 2)
   out.rotation = 0
   out.scale = 1 - config.stackScale * p
   return out

@@ -4,6 +4,7 @@ import { placement } from './types'
 
 const config: PlaceConfig = {
   width: 300,
+  height: 400,
   horizontalThreshold: 75,
   verticalThreshold: 100,
   maxRotation: 10,
@@ -29,7 +30,7 @@ describe('place', () => {
       expect(dragProgress(x, 0, config)).toBe(progress)
       place(1, x, 0, config, out)
       expect(out.scale).toBeCloseTo(1 - 0.05 * (1 - progress))
-      expect(out.ty).toBeCloseTo(10 * (1 - progress))
+      expect(out.ty).toBeCloseTo((10 + 400 * 0.05 / 2) * (1 - progress))
       place(2, x, 0, config, out)
       expect(out.scale).toBeCloseTo(1 - 0.05 * (2 - progress))
     }
@@ -54,6 +55,14 @@ describe('place', () => {
   test('zero width does not produce NaN', () => {
     const out = place(0, 10, 10, { ...config, width: 0 }, placement())
     expect(out.rotation).toBe(0)
+  })
+
+  test('a back card peeks out stackSeparation points below the card in front', () => {
+    const front = rest(1, config, placement())
+    const back = rest(2, config, placement())
+    const bottom = (p: { ty: number; scale: number }) => p.ty + (400 * p.scale) / 2
+    expect(bottom(front) - 200).toBeCloseTo(10)
+    expect(bottom(back) - bottom(front)).toBeCloseTo(10)
   })
 
   test('rest never goes above the top position', () => {

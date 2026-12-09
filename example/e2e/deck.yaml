@@ -1,0 +1,63 @@
+appId: com.example.cardswipeexample
+name: Drag, abort, buttons and quick swipes
+---
+- launchApp:
+    stopApp: true
+- assertVisible: "Index: 0"
+# 1. Drag right and left past the threshold.
+- swipe:
+    start: "40%, 45%"
+    end: "95%, 47%"
+    duration: 500
+- extendedWaitUntil:
+    visible: "Index: 1"
+    timeout: 3000
+- assertVisible: "Last: right"
+- swipe:
+    start: "60%, 45%"
+    end: "5%, 47%"
+    duration: 500
+- extendedWaitUntil:
+    visible: "Index: 2"
+    timeout: 3000
+- assertVisible: "Last: left"
+# 2. A short slow drag springs back.
+- swipe:
+    start: "50%, 45%"
+    end: "58%, 46%"
+    duration: 800
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible: "Index: 2"
+# 3. Buttons, all four directions.
+- tapOn: "Top"
+- extendedWaitUntil:
+    visible: "Last: top"
+    timeout: 3000
+- tapOn: "Bottom"
+- extendedWaitUntil:
+    visible: "Last: bottom"
+    timeout: 3000
+- tapOn: "Left"
+- extendedWaitUntil:
+    visible: "Index: 5"
+    timeout: 3000
+- tapOn: "Right"
+- extendedWaitUntil:
+    visible: "Index: 6"
+    timeout: 3000
+# 4. Two fast flicks in a row both commit (ghost flights, B9).
+- swipe:
+    start: "40%, 45%"
+    end: "95%, 47%"
+    duration: 120
+- swipe:
+    start: "40%, 45%"
+    end: "95%, 47%"
+    duration: 120
+- extendedWaitUntil:
+    visible: "Index: 8"
+    timeout: 3000
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible: "Settles: 8"

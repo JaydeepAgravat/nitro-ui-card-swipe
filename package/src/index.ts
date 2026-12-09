@@ -1,2 +1,2 @@
-// The <CardSwipe> component lands on day 4. Only types are public until then.
+export { CardSwipe, type CardSwipeProps, type CardSwipeRef } from './CardSwipe'
 export type { Direction } from './logic/types'
