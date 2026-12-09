@@ -1,0 +1,37 @@
+---
+title: Development
+description: The repo, the tests and the bench.
+---
+
+```sh
+bun install
+bun run typecheck
+bun run test     # unit tests, including the per-frame budgets
+bun run size     # package size budget
+```
+
+## Layout
+
+| Folder | |
+|---|---|
+| `package/` | The published package: `src/CardSwipe.tsx`, `src/Engine.ts`, `src/logic/` |
+| `example/` | A NitroUI app with a Demo, a Bench and an E2E screen |
+| `example/__tests__/` | Harness tests, run on a simulator or emulator |
+| `example/e2e/` | Maestro flows with real touches |
+| `bench/` | Budget results and raw measurements |
+| `scripts/` | Size, Android bench, freeze test, photo generator |
+| `docs/` | This site |
+
+## Tests
+
+- **Unit** (`bun test`): the pure functions, and the engine with fake views. Budgets B2 (native calls per frame), B4 (allocations) and B10 (fly-out length) are unit tests.
+- **Harness** (`bun run nitro-ui test --platform ios` in `example/`): the component with real views. The harness has no touch input, so it uses the ref API.
+- **Maestro** (`maestro test example/e2e/deck.yaml`): real drags, flicks, buttons, undo, tap, a disabled direction, a parent ScrollView, the end of a finite deck, and a `cards` change.
+
+## Bench
+
+Build the example in release mode, open Bench, and:
+
+- `maestro test -e KIND=photo example/e2e/bench-drags.yaml`: 20 drags, then read the readout.
+- `maestro test example/e2e/bench-setup.yaml`, then `bun scripts/bench-android.ts --kind plain`: Android frame times from `dumpsys gfxinfo`.
+- `maestro test example/e2e/bench-auto.yaml`: 100 programmatic swipes, for window commits and memory.

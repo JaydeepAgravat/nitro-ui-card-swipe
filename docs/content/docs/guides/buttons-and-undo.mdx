@@ -1,0 +1,33 @@
+---
+title: Buttons and undo
+description: Swipe from code, undo the last swipe, jump to a card.
+---
+
+```tsx
+const deck = useRef<CardSwipeRef>(null)
+
+<CardSwipe ref={deck} ... />
+
+deck.current?.swipeLeft()
+deck.current?.swipeRight()
+deck.current?.swipeBack()
+deck.current?.jumpToCardIndex(0)
+```
+
+## Swipes from code
+
+A button swipe goes through the same path as a finger: the same fly-out, the same callbacks, in the same order. Every call returns whether it was accepted.
+
+- Up to 2 cards fly at once. Three quick taps swipe two cards and the third returns `false`. Nothing is lost or counted twice.
+- A swipe is refused while a finger is on the deck.
+- Button swipes work in disabled directions, as in the React Native libraries.
+
+## Undo
+
+`swipeBack()` brings the last swiped card back from where it left, with a spring, and calls `onIndexChange`. The deck keeps the last 20 swipes. It returns `false` when there is nothing to undo or while a card is moving.
+
+## Jump
+
+`jumpToCardIndex(index)` puts `index` on top at once, without animation, and clears the undo history. Changing the `cardIndex` prop does the same.
+
+Both move the deck on the next frame. A swipe command in that same frame returns `false`.

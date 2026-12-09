@@ -1,0 +1,56 @@
+---
+title: Quick start
+description: A deck of profiles with LIKE and NOPE labels and an undo button.
+---
+
+```tsx
+import { useCallback, useRef } from 'react'
+import { Text, View } from 'nitro-ui-renderer'
+import { CardSwipe, type CardSwipeRef } from 'nitro-ui-card-swipe'
+
+function ProfileCard({ profile }: { profile: Profile }) {
+  return (
+    <View layout={{ flex: 1, padding: 24, justifyContent: 'flex-end' }} style={{ background: profile.color, cornerRadius: 20 }}>
+      <Text fontSize={36} color={0xffffffff}>{profile.name}</Text>
+    </View>
+  )
+}
+
+function Stamp({ text }: { text: string }) {
+  return (
+    <View layout={{ position: 'absolute', top: 32, left: 24, borderWidth: 4, paddingHorizontal: 12 }} style={{ borderColor: 0xffffffff, cornerRadius: 10 }}>
+      <Text fontSize={32} color={0xffffffff}>{text}</Text>
+    </View>
+  )
+}
+
+const LABELS = {
+  left: () => <Stamp text="NOPE" />,
+  right: () => <Stamp text="LIKE" />,
+}
+
+export function Deck({ profiles }: { profiles: Profile[] }) {
+  const deck = useRef<CardSwipeRef>(null)
+  const renderCard = useCallback((p: Profile) => <ProfileCard profile={p} />, [])
+  return (
+    <View layout={{ flex: 1, padding: 16, paddingBottom: 48 }}>
+      <CardSwipe
+        ref={deck}
+        cards={profiles}
+        keyExtractor={(p) => p.id}
+        renderCard={renderCard}
+        overlayLabels={LABELS}
+        onSwipedLeft={(i, p) => pass(p)}
+        onSwipedRight={(i, p) => like(p)}
+        layout={{ flex: 1 }}
+      />
+    </View>
+  )
+}
+```
+
+Three things to get right:
+
+- **Give the deck a size.** Cards fill it. `layout={{ flex: 1 }}` inside a sized parent is enough.
+- **Leave room below it.** The cards behind peek out below the deck by `stackSeparation` points each (10 by default).
+- **Keep `renderCard` and `overlayLabels` stable** (`useCallback`, or defined outside the component). Then a re-render of your screen does not re-render the cards.

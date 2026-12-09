@@ -1,0 +1,37 @@
+---
+title: Infinite decks and loading more
+description: Start over, or append cards when the deck runs out.
+---
+
+## Infinite
+
+```tsx
+<CardSwipe cards={cards} infinite ... />
+```
+
+After the last card the deck starts over at the first. `onSwipedAll` never fires. Indices in callbacks are always indices into `cards`.
+
+## Loading more
+
+```tsx
+const [cards, setCards] = useState(firstPage)
+
+<CardSwipe
+  cards={cards}
+  keyExtractor={(c) => c.id}
+  onSwipedAll={async () => setCards([...cards, ...(await nextPage())])}
+  ...
+/>
+```
+
+`onSwipedAll` fires once, when the last card has left. When `cards` grows, the deck shows the new cards and carries on.
+
+## When `cards` changes
+
+The deck stays on the card that was on top, found by `keyExtractor`. Without `keyExtractor` it uses the index.
+
+- A card inserted before the top card: the same card stays on top, its index moves, and `onIndexChange` fires.
+- The top card removed: the next card takes its place.
+- Cards removed past the end: the deck stops at the end.
+
+When the top card's position moves because of the change, the undo history is cleared.

@@ -1,0 +1,19 @@
+---
+title: Platform support
+description: What was tested, and how iOS and Android differ.
+---
+
+| | Tested |
+|---|---|
+| NitroUI | 0.4.0 |
+| iOS | iPhone 17 simulator, iOS 26 |
+| Android | Small phone emulator, Android 15 (API 35) |
+| Physical devices | not yet |
+
+## Differences
+
+- **Busy JavaScript during a fly-out.** iOS animations keep running. Android animations stop until JavaScript is free.
+- **Android animator duration scale.** The deck works at 0 (no animations) and at 5x: a card counts as gone only once it is off screen.
+- **Memory.** Android keeps about 1 KB per NitroUI `Animator`, so long sessions grow slowly. iOS stays flat.
+
+Left and right are physical directions, also in right-to-left languages.

@@ -1,0 +1,18 @@
+---
+title: Inside a ScrollView
+description: Let vertical drags scroll the page and horizontal drags swipe.
+---
+
+```tsx
+<ScrollView layout={{ flex: 1 }}>
+  <ScrollViewContent>
+    <Header />
+    <CardSwipe verticalSwipe={false} layout={{ height: 420 }} ... />
+    <Details />
+  </ScrollViewContent>
+</ScrollView>
+```
+
+With `verticalSwipe={false}`, a drag that starts mostly vertical never starts on the deck, so the ScrollView gets it. A horizontal drag swipes as usual. `horizontalSwipe={false}` does the opposite, for a deck inside a horizontal pager.
+
+Inside a ScrollView, give the deck a fixed height.

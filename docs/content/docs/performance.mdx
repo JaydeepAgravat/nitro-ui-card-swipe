@@ -1,0 +1,41 @@
+---
+title: Performance
+description: The budgets, what was measured, on which device, and how.
+---
+
+Measured on 2026-12-09, release builds, on the iPhone 17 simulator (iOS 26) and the Android 15 (API 35) emulator on an Apple Silicon Mac. No physical phone yet, so there are no frame-rate claims. The full table and raw files are in [`bench/results.md`](https://github.com/JaydeepAgravat/nitro-ui-card-swipe/blob/main/bench/results.md).
+
+| | iOS simulator | Android emulator | Budget |
+|---|---|---|---|
+| JavaScript per drag frame, p95 | 0.26 to 0.27 ms | 0.18 to 0.20 ms | 0.25 ms |
+| Native calls per drag frame | 7, then 3 past the threshold | same | 10 |
+| React renders during a drag | 0 | 0 | 0 |
+| Allocations per drag frame | 0 | 0 | 0 |
+| Window commit after a swipe, p95 | 0.36 ms | 1.43 ms | 4 ms |
+| Mounting a 3-card deck, more than 3 plain views | +0.22 ms | +0.14 ms | 2 ms |
+| Views mounted for 5 or 5,000 cards | 4 | 4 | `stackSize + 1` |
+| Janky frames during drags | | 2.7 to 3.0% | 3% |
+| Package | 15 KB tarball, 5.5 KB gzip JS, 0 native bytes | | 30 KB |
+
+At 0.27 ms, a drag frame uses about 3% of a 120 Hz frame.
+
+## How it stays fast
+
+- **The drag path does no React work.** The pan handler moves the top card (2 native calls), reads the finger (1 call), and moves the 2 cards behind (4 calls) only while the drag's progress changes. Past the threshold that is 3 calls a frame.
+- **No allocations per frame.** Placement writes into one preallocated object. A unit test runs 100,000 drag frames and checks the object count.
+- **One render per swipe, when nothing is moving.** After the card has left, one state update moves the recycled slot to the back and renders the next card into it.
+- **Fly-outs run as native animations,** so the drag path is not involved once the finger lifts.
+
+## What the deck cannot do for you
+
+NitroUI runs JavaScript on the main thread. On Android the animations run there too, so if your code blocks while a card is flying out, the card stops until it is done. The deck's swipe callbacks run after the fly-out for this reason. On iOS the animation keeps going. See [Writing fast cards](/docs/guides/fast-cards).
+
+On Android each NitroUI `Animator` keeps about 1 KB of native memory after it ends. A swipe uses 3, so memory grows by about 0.3 MB per 100 swipes there. The deck's views and JavaScript heap stay flat. iOS memory is flat after a 300-swipe warm-up.
+
+## Pure TypeScript against a native driver
+
+Before writing the deck, a 2-day spike built the same deck twice: once in TypeScript, once with the drag handled in Swift and Kotlin. Per-frame cost and frame times were close enough that native code was not worth a rebuild for every app that installs the package. So the package ships with no native code.
+
+## Running the bench
+
+The example app's Bench screen measures drag frames, frame pacing, window commits, mounts and memory. The Maestro flows `example/e2e/bench-*.yaml` and `scripts/bench-android.ts` drive it. See [Development](/docs/development).

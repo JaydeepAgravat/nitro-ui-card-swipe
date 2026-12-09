@@ -1,0 +1,22 @@
+---
+title: Callbacks
+description: When each callback fires, and in what order.
+---
+
+| Callback | When |
+|---|---|
+| `onSwiped(index, card, direction)` | After the card has left the screen. |
+| `onSwipedLeft`, `onSwipedRight`, `onSwipedTop`, `onSwipedBottom` `(index, card)` | Right after `onSwiped`. |
+| `onIndexChange(index)` | After the direction callback, with the new top index. Also after `swipeBack`, jumps, and a `cards` change that moves the top card. |
+| `onSwipedAll()` | When a finite deck runs out. Once. |
+| `onSwipedAborted()` | Released below the thresholds. |
+| `onSwipeCommit(direction, index, card)` | At release, before the fly-out. Keep it cheap. |
+| `onDragStart()`, `onDragEnd()` | Finger down and up. |
+| `onSwiping(x, y)` | Every drag frame. Hot path. |
+| `onTapCard(index)` | A tap on the top card. |
+
+For one swipe the order is `onSwipeCommit`, then once the card is off screen `onSwiped`, the direction callback, `onIndexChange` and, for the last card of a finite deck, `onSwipedAll`.
+
+With two cards in flight, callbacks run in the order the cards were swiped, even if the second one lands first.
+
+`Direction` is `'left' | 'right' | 'top' | 'bottom'`, exported from the package.

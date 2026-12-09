@@ -1,0 +1,26 @@
+---
+title: From rn-swiper-list
+description: Prop names and callback timing that changed.
+---
+
+| rn-swiper-list | nitro-ui-card-swipe | Note |
+|---|---|---|
+| `data` | `cards` | |
+| `renderCard`, `keyExtractor` | same | |
+| `initialIndex` | `cardIndex` | A later change jumps |
+| `loop` | `infinite` | |
+| `prerenderItems` | `stackSize` | Visible cards. One more is mounted hidden |
+| `swipeVelocityThreshold` | same, on by default (800 pt/s) | |
+| `disableLeftSwipe` etc. | same | |
+| `rotateOutputRange` | `maxRotation` | |
+| `OverlayLabelLeft` etc. | `overlayLabels={{ left, right, top, bottom }}` | |
+| `onSwipeLeft(index)` etc. | `onSwipedLeft(index, card)` etc. | Past tense, and the card is passed |
+| `onIndexChange` | same | |
+| `onSwipeStart`, `onSwipeEnd` | `onDragStart`, `onDragEnd` | |
+| `onSwipeActive` | `onSwiping(x, y)` | |
+| `onPress` | `onTapCard(index)` | |
+| `swipeLeft()` etc., `swipeBack()` | same, return `boolean` | |
+
+**Timing.** rn-swiper-list calls its direction callbacks at release. Here they run after the fly-out, in swipe order. For something instant at release, such as haptics, use `onSwipeCommit(direction, index, card)`.
+
+Not carried over: `flipCard` and `FlippedContent`, per-direction spring configs.

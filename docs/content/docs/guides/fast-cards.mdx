@@ -1,0 +1,23 @@
+---
+title: Writing fast cards
+description: What your card and your callbacks cost, and how to keep it low.
+---
+
+The deck's own work is small (see [Performance](/docs/performance)). What is left is your card and your callbacks.
+
+## Callbacks
+
+- **`onSwiping`** runs every drag frame. Only pass it if you need it, and never call `setState` in it.
+- **`onSwipeCommit`** runs at release, before the fly-out. Use it for haptics. On Android, anything slow here stalls the card, because Android animations run on the same thread as JavaScript in NitroUI.
+- **`onSwiped`** and the direction callbacks run after the card has left. Network calls, state updates and heavy work go here.
+
+## Cards
+
+- A card re-renders only when its slot gets a new card or your screen re-renders with a new `renderCard`. Keep `renderCard` stable.
+- The deck mounts one hidden card behind the stack, so its images start loading before it is seen.
+- For photos, size the decode to the view (`decodeSize`) instead of decoding full-size images.
+- Shadows and rounded clips cost per frame on a moving view. The bench measured plain, photo and heavy (10 rows of nested views and a shadow) cards. Drag frames cost the same JavaScript for all three: the card's content is not touched during a drag.
+
+## Measuring your own deck
+
+The example app's Bench screen shows JavaScript per drag frame, frame pacing and window commit times. See [Development](/docs/development).

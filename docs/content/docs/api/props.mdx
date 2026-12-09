@@ -1,0 +1,27 @@
+---
+title: Props
+description: Everything CardSwipe accepts besides callbacks.
+---
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `cards` | `readonly T[]` | required | The data. |
+| `renderCard` | `(card: T, index: number) => ReactNode` | required | Never called because of a drag frame. Runs again when the parent re-renders. |
+| `keyExtractor` | `(card: T, index: number) => string` | the index | Identifies cards when `cards` changes. |
+| `cardIndex` | `number` | `0` | Start index. A later change jumps there. |
+| `infinite` | `boolean` | `false` | Start over after the last card. |
+| `stackSize` | `number` | `3` | Visible cards including the top. One more is mounted, hidden. |
+| `stackScale` | `number` | `0.05` | Scale lost per place in the stack. |
+| `stackSeparation` | `number` | `10` | Points each card shows below the one in front. |
+| `horizontalThreshold` | `number` | width / 4 | Points of drag that commit left or right. |
+| `verticalThreshold` | `number` | height / 5 | Points of drag that commit top or bottom. |
+| `swipeVelocityThreshold` | `number` | `800` | Points per second. `Infinity` turns flicks off. |
+| `horizontalSwipe` | `boolean` | `true` | `false`: horizontal drags do not start. |
+| `verticalSwipe` | `boolean` | `true` | `false`: vertical drags do not start. |
+| `disableLeftSwipe`, `disableRightSwipe`, `disableTopSwipe`, `disableBottomSwipe` | `boolean` | `false` | The card springs back. Buttons still swipe. |
+| `maxRotation` | `number` | `10` | Degrees at half the width. |
+| `overlayLabels` | `{ left?, right?, top?, bottom? }` of `() => ReactNode` | none | See [Overlay labels](/docs/guides/overlay-labels). |
+| `swipeAnimationDuration` | `number` | `0.3` | Seconds, upper bound of a fly-out. |
+| `resetSpring` | `{ duration: number; dampingRatio: number }` | `{ duration: 0.4, dampingRatio: 0.7 }` | |
+| `style`, `layout` | NitroUI `ViewProps['style']`, `ViewProps['layout']` | | The deck container. |
+| `ref` | `Ref<CardSwipeRef>` | | See [Ref](/docs/api/ref). |

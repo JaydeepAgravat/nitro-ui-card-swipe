@@ -1,0 +1,20 @@
+{
+  "title": "nitro-ui-card-swipe",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "installation",
+    "quick-start",
+    "---Guides---",
+    "...guides",
+    "---API reference---",
+    "...api",
+    "---Performance---",
+    "performance",
+    "how-it-works",
+    "---Project---",
+    "platform-support",
+    "development",
+    "releases"
+  ]
+}

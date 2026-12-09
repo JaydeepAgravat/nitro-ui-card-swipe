@@ -1,0 +1,18 @@
+---
+title: Tuning the feel
+description: Thresholds, flicks, rotation, the stack and the springs.
+---
+
+| To change | Prop | Default |
+|---|---|---|
+| How far a drag must go | `horizontalThreshold`, `verticalThreshold` | a quarter of the width, a fifth of the height |
+| How fast a flick must be | `swipeVelocityThreshold` | 800 points per second. `Infinity` turns flicks off |
+| How much the card tilts | `maxRotation` | 10 degrees at half the width. `0` turns it off |
+| How many cards show | `stackSize` | 3 |
+| How the stack looks | `stackScale`, `stackSeparation` | 0.05 smaller and 10 points lower per card |
+| How long a fly-out takes | `swipeAnimationDuration` | 0.3 seconds at most. Flicks leave at about the finger's speed, from 0.15 seconds |
+| How a card comes back | `resetSpring` | `{ duration: 0.4, dampingRatio: 0.7 }` |
+
+A flick only commits in the direction the card was dragged. A flick back toward the middle springs back.
+
+Below 10 points of travel, the flick's direction decides the axis, so a slight wobble the other way does not block a fast swipe.

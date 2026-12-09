@@ -1,0 +1,30 @@
+---
+title: From react-native-deck-swiper
+description: Prop names, units and defaults that changed.
+---
+
+Most names carry over. What changed:
+
+| react-native-deck-swiper | nitro-ui-card-swipe | Note |
+|---|---|---|
+| `cards`, `renderCard`, `keyExtractor`, `cardIndex`, `infinite` | same | |
+| `stackSize` (default 1) | `stackSize` (default 3) | |
+| `stackScale` (percent, 3) | `stackScale` (fraction, 0.05) | |
+| `stackSeparation` | `stackSeparation` | Points each card peeks out below the one in front |
+| `horizontalThreshold`, `verticalThreshold` | same | |
+| none | `swipeVelocityThreshold` (800 pt/s) | Flicks commit by default. Pass `Infinity` for distance only |
+| `horizontalSwipe`, `verticalSwipe`, `disable*Swipe` | same | |
+| `outputRotationRange` | `maxRotation` (degrees) | |
+| `overlayLabels` (`{ title, style }`) | `overlayLabels` (`() => ReactNode` per direction) | Render any view |
+| `swipeAnimationDuration` (ms, 350) | `swipeAnimationDuration` (seconds, 0.3) | Seconds, like NitroUI's `animate` |
+| `topCardResetAnimationFriction`, `...Tension` | `resetSpring` (`{ duration, dampingRatio }`) | |
+| `onSwiped(index)` | `onSwiped(index, card, direction)` | |
+| `onSwipedLeft` etc. | same, `(index, card)` | |
+| `onSwipedAll`, `onSwipedAborted`, `onTapCard`, `onSwiping` | same | |
+| `dragStart`, `dragEnd` | `onDragStart`, `onDragEnd` | |
+| `swipeLeft()` etc., `jumpToCardIndex()` | same, return `boolean` | |
+| `swipeBack(callback)` | `swipeBack()` returns `boolean`, then `onIndexChange` | |
+
+Callbacks fire after the fly-out, as in react-native-deck-swiper.
+
+Not carried over: `childrenOnTop`, `useViewOverflow`, `goBackToPreviousCardOnSwipe*`, the range-array props, `mustDecrementCardIndex`.

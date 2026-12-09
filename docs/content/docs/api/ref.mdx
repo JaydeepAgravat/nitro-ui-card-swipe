@@ -1,0 +1,24 @@
+---
+title: Ref
+description: CardSwipeRef, the methods you call from buttons.
+---
+
+```ts
+interface CardSwipeRef {
+  swipeLeft(): boolean
+  swipeRight(): boolean
+  swipeTop(): boolean
+  swipeBottom(): boolean
+  swipeBack(): boolean
+  jumpToCardIndex(index: number): boolean
+  getCardIndex(): number
+}
+```
+
+| Method | Returns `false` when |
+|---|---|
+| `swipeLeft`, `swipeRight`, `swipeTop`, `swipeBottom` | the deck is empty, a finger is down, or 2 cards are already flying |
+| `swipeBack` | there is nothing to undo, or a card is moving |
+| `jumpToCardIndex` | a card is moving. An index past the end is clamped to the end |
+
+`getCardIndex()` is the index of the card on top once every flying card has left. It changes when a swipe's callbacks run, not at release.

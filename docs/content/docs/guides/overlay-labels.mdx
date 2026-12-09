@@ -1,0 +1,23 @@
+---
+title: Overlay labels
+description: LIKE, NOPE and SUPER stamps that fade in as the card is dragged.
+---
+
+Pass one function per direction. Each returns what to draw over the card.
+
+```tsx
+const LABELS = {
+  left: () => <Stamp text="NOPE" />,
+  right: () => <Stamp text="LIKE" />,
+  top: () => <Stamp text="SUPER" />,
+}
+
+<CardSwipe overlayLabels={LABELS} ... />
+```
+
+- Each label is rendered once per mounted card, inside a view that fills the card, at opacity 0.
+- While the card is dragged, the label for the direction it is heading fades in, reaching full opacity at the threshold. Opacity moves in 20 steps, so a slow drag does not write it every frame.
+- A button swipe shows the label fully as the card leaves.
+- A disabled direction never shows its label.
+
+Position the label inside the card with absolute layout. Define `LABELS` outside the component, or with `useMemo`, so it keeps its identity.

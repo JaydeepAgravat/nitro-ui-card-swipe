@@ -1,0 +1,33 @@
+---
+title: Introduction
+description: A card deck you swipe left, right, up or down, for NitroUI apps.
+---
+
+import { basePath } from '@/lib/site'
+
+`nitro-ui-card-swipe` is a stack of cards the user drags off the screen, one at a time. Think of a Tinder-style stack of profiles, flashcards or products.
+
+<div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+  <video src={`${basePath}/ios.mp4`} autoPlay loop muted playsInline width={260} />
+  <video src={`${basePath}/android.mp4`} autoPlay loop muted playsInline width={260} />
+</div>
+
+## What it does
+
+- Swipe in four directions, or flick a short, fast drag to commit.
+- Labels such as LIKE and NOPE fade in as the card is dragged.
+- Buttons swipe from code, `swipeBack` brings the last card back.
+- Finite decks call `onSwipedAll`, where you can append more cards. Infinite decks start over.
+- When `cards` changes, the deck stays on the same card.
+
+## Why it is fast
+
+1. **No React renders while you drag.** A drag frame moves native views through refs: 7 native calls with a stack of 3.
+2. **The next card is ready at once.** Up to 2 cards fly out at the same time, so the user never waits for an animation.
+3. **A fixed number of views.** The deck mounts `stackSize + 1` cards and recycles them, whether `cards` holds 5 items or 5,000.
+
+The numbers, with device and date, are on the [Performance](/docs/performance) page.
+
+## Status
+
+0.x. Tested on NitroUI 0.4.0 with the iPhone 17 simulator (iOS 26) and the Android 15 (API 35) emulator. Not yet on physical devices.

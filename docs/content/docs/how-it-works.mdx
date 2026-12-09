@@ -1,0 +1,37 @@
+---
+title: How it works
+description: Recycled slots, an engine outside React, and a settle check instead of a timer.
+---
+
+## Recycled slots
+
+The deck renders `stackSize + 1` slots, back to front (NitroUI 0.4.0 has no `zIndex`, so child order is draw order). The last slot is hidden and preloads the next card. When a card leaves, its slot moves to the back and renders the next card into its existing native views. The other slots keep their props, so React skips them.
+
+Mounting a new card per swipe instead piles up native views until Hermes collects them: over 12,000 views after 300 swipes in the spike.
+
+## The engine
+
+Swipe state lives in a plain object, not in React state. It holds the top card, up to 2 cards in flight, the settled index and the undo history. The pan and tap recognizers sit on the deck's container, which never moves, and read the finger against it.
+
+- **Drag:** move the top card, the cards behind and the labels through refs.
+- **Release:** decide by distance and speed. On a commit, start the fly-out and make the next card draggable at once.
+- **Settle:** the card counts as gone when it is seen outside the deck. Then the callbacks run.
+- **Idle:** no drag and nothing flying: one React render moves the slots.
+
+## A settle check instead of a timer
+
+NitroUI's `Animator` has no completion callback, and Android scales animation durations by a system setting (developers set it to 0 or 5x). A timer could remove a card that is still visible. So one frame after the fly-out should end, the deck compares the card's on-screen frame with its own. If the card is still inside, it looks again every 50 ms, up to 3 times the duration.
+
+## Invariants
+
+1. No React render, `setState` or allocation between touch down and settle.
+2. At most 10 native calls per drag frame.
+3. A view is either rotated (the top card) or scaled (the cards behind), never both.
+4. The public index and the swipe callbacks change only at settle.
+5. Indices always refer to `cards`.
+6. Gestures and ref commands share one commit path.
+7. The slots move only when nothing is moving.
+8. Nothing happens while the deck has no size.
+9. Recognizers are created once per mount.
+
+More detail in [ARCHITECTURE.md](https://github.com/JaydeepAgravat/nitro-ui-card-swipe/blob/main/ARCHITECTURE.md).
