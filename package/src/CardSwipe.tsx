@@ -3,6 +3,7 @@ import { View, type ViewProps, type ViewRef } from 'nitro-ui-renderer'
 import { Engine, type EngineConfig, type EngineHost } from './Engine'
 import { cardAt, slotOf, startPosition, visibleWindow } from './logic/deck'
 import { DIRECTIONS, type Direction } from './logic/types'
+import { probe } from './probe'
 
 export interface CardSwipeRef {
   /**
@@ -306,6 +307,10 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
   const recognizers = useMemo(() => [engine.pan, engine.tap], [engine])
   useEffect(() => () => engine.dispose(), [engine])
 
+  // B13 timing for the bench: from the render that moves the window to the end of its layout effect.
+  const commitStart = useRef(0)
+  if (probe.commit !== null && base !== mounted.current.base) commitStart.current = performance.now()
+
   const positions = useMemo(() => {
     const out: number[] = []
     visibleWindow(base, cards.length, slots, infinite, out)
@@ -337,6 +342,10 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
     const sized = engine.config.height > 0 || engine.measure()
     if (!sized) placedLook.current = ''
     placeWindow.current()
+    if (commitStart.current > 0) {
+      probe.commit?.(performance.now() - commitStart.current)
+      commitStart.current = 0
+    }
     if (sized) return
     // A deck that stays at zero size (hidden, collapsed) stops asking after about a second; the first gesture or
     // window commit measures again anyway.

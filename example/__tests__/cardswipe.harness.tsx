@@ -1,5 +1,5 @@
 import { afterEach, cleanup, describe, expect, it, render, waitFor } from 'nitro-ui-harness'
-import { Text, View } from 'nitro-ui-renderer'
+import { Text, View, type ViewRef } from 'nitro-ui-renderer'
 import { CardSwipe, type CardSwipeProps, type CardSwipeRef } from 'nitro-ui-card-swipe'
 
 // Programmatic swipes only: the harness has no touch input. Real drags are covered by the Maestro flows.
@@ -72,6 +72,29 @@ describe('window', () => {
       expect([...rendered].sort((a, b) => a - b)).toEqual([0, 1, 2, 3])
     })
   }
+
+  it('cards behind are smaller and peek out below (read through refs)', async () => {
+    const refs = new Map<number, ViewRef>()
+    await render(
+      <Deck
+        cards={cardsOf(10)}
+        renderCard={(card, i) => (
+          <View ref={(r) => void (r ? refs.set(i, r) : refs.delete(i))} layout={{ flex: 1 }}>
+            <Text>{card.id}</Text>
+          </View>
+        )}
+      />,
+    )
+    await waitFor(() => {
+      const [a, b, c] = [0, 1, 2].map((i) => refs.get(i)!.getFrameInWindow())
+      // stackScale 0.05 per place, stackSeparation 10 pt of visible peek per place.
+      expect(Math.round(a!.width)).toBe(300)
+      expect(Math.round(b!.width)).toBe(285)
+      expect(Math.round(c!.width)).toBe(270)
+      expect(Math.round(b!.y + b!.height - (a!.y + a!.height))).toBe(10)
+      expect(Math.round(c!.y + c!.height - (b!.y + b!.height))).toBe(10)
+    })
+  })
 
   it('stackSize 1 mounts 2 cards', async () => {
     const rendered = new Set<number>()

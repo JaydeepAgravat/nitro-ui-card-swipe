@@ -1,0 +1,14 @@
+{
+  "label": "android 35 block settle 1500ms, fly 2s",
+  "date": "2026-12-09T17:18:29.874Z",
+  "build": "release",
+  "device": "emulator/simulator",
+  "result": {
+    "cards": {
+      "movedWhileFrozen": 7,
+      "frozenFrames": 34,
+      "movedWhileRunning": 5,
+      "runningFrames": 5
+    }
+  }
+}

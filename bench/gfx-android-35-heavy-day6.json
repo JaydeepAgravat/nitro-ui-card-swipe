@@ -1,0 +1,17 @@
+{
+  "device": "emulator-5554",
+  "kind": "heavy",
+  "date": "2026-12-09",
+  "frames": 1420,
+  "janky": 40,
+  "jankyPercent": 2.82,
+  "p50": 17,
+  "p90": 17,
+  "p95": 17,
+  "p99": 19,
+  "inputToFrame": {
+    "frames": 120,
+    "p50": 17.159307,
+    "p95": 19.338791
+  }
+}

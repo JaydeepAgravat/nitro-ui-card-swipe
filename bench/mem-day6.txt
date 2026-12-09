@@ -1,0 +1,30 @@
+B14 raw readings, 2026-12-09, release builds, bench screen, Auto 100 (programmatic swipes, infinite deck of 10 plain cards).
+
+iOS 26 simulator, iPhone 17. Physical footprint (vmmap), Hermes heap (bench readout).
+run 1 (footprint only): 100: 32M  200: 32M  300: 36M  400: 36M  500: 36M  600: 37M (footprint tool, MB resolution)
+                       700: 36.9M  800: 37.2M  900: 37.4M  1000: 37.8M  1100: 38.4M
+run 2: 100: 31.2M heap used 1.78/8.00 gcs 3
+       200: 32.8M heap 4.05 gcs 5
+       300: 34.9M heap 3.17 gcs 8
+       400: 35.1M heap 2.72 gcs 11
+       500: 35.4M heap 4.36 gcs 14
+       600: 35.7M heap 4.78 gcs 18   gc() then: 35.7M
+       900: 35.7M (after gc())
+
+Android 15 (API 35) emulator, Small_Phone. dumpsys meminfo: TOTAL PSS, Native Heap, Views; Hermes heap.
+100: Native 18.6 PSS 61.5 Views 61 heap used 2.84/8.00 gcs 2
+200: Native 19.0 PSS 69.1 Views 61 heap 1.80 gcs 5
+300: Native 19.4 PSS 70.0 Views 61 heap 3.15 gcs 7
+400: Native 20.3 PSS 71.6 Views 61 heap 3.26 gcs 9
+500: Native 21.2 PSS 71.1 Views 61 heap 5.74 gcs 11
+600: Native 21.4 PSS 71.0 Views 61 heap 2.99 gcs 15
+800: Native 21.9 PSS 73.8 Views 61 heap 4.71 gcs 22
+900: Native 22.2 PSS 74.8 Views 61 heap 5.52 gcs 26
+gc():                Native 22.1 PSS 73.4
+trim RUNNING_CRITICAL: Native 22.1 PSS 72.3
+
+Control, Android: Animators only ("Anim 300": view.animate(0.02 s) on a hidden 1x1 view, no swipes, no card renders).
+0: Native 12.05 PSS 51.0
+300: 12.41 / 57.7   600: 12.83 / 60.8   900: 13.09 / 62.2   1200: 13.30 / 62.9   1500: 13.54 / 61.9   1800: 13.91 / 62.0
+About 1 KB of native heap per Animator that GC does not give back. A swipe creates 3 (fly-out, 2 springs for the
+cards behind), so about 0.3 MB per 100 swipes of the 0.47 MB per 100 native heap growth comes from NitroUI Animators.

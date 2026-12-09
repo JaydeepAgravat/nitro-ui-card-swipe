@@ -1,0 +1,10 @@
+# Bench: 100 more programmatic swipes without relaunching. TARGET is the swipe count to wait for.
+#   maestro test -e TARGET=200 e2e/bench-more.yaml
+appId: com.example.cardswipeexample
+env:
+  TARGET: 200
+---
+- tapOn: "Auto 100"
+- extendedWaitUntil:
+    visible: "Swipes: ${TARGET}"
+    timeout: 90000

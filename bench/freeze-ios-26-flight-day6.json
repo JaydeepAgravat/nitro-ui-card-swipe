@@ -1,0 +1,14 @@
+{
+  "label": "ios 26 block flight 1500ms, fly 2s",
+  "date": "2026-12-09T17:17:22.354Z",
+  "build": "release",
+  "device": "emulator/simulator",
+  "result": {
+    "cards": {
+      "movedWhileFrozen": 8,
+      "frozenFrames": 22,
+      "movedWhileRunning": 12,
+      "runningFrames": 17
+    }
+  }
+}

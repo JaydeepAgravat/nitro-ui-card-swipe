@@ -1,0 +1,19 @@
+# Bench setup for the freeze test (B11): 2 s fly-outs, JS blocked 1.5 s from 50 ms after each commit, the JS clock
+# on, and programmatic swipes running. Then run scripts/freeze-test.ts.
+appId: com.example.cardswipeexample
+env:
+  BLOCK: flight
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Bench"
+- tapOn: "Block none"
+- runFlow:
+    when:
+      true: ${BLOCK == 'flight'}
+    commands:
+      - tapOn: "Block settle"
+- tapOn: "Block 100ms"
+- tapOn: "Fly 0.3s"
+- tapOn: "Clock off"
+- tapOn: "Auto 100"

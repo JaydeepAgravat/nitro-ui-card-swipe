@@ -1,0 +1,22 @@
+# Bench: 20 one-second drags on the bench screen (B1, B6, B13). Set KIND to plain, photo or heavy.
+#   maestro test -e KIND=photo e2e/bench-drags.yaml
+appId: com.example.cardswipeexample
+env:
+  KIND: plain
+---
+- runFlow:
+    file: bench-setup.yaml
+    env:
+      KIND: ${KIND}
+- repeat:
+    times: 20
+    commands:
+      - swipe:
+          start: 25%, 40%
+          end: 85%, 42%
+          duration: 1000
+      - waitForAnimationToEnd:
+          timeout: 600
+- extendedWaitUntil:
+    visible: "Swipes: 20"
+    timeout: 5000

@@ -1,0 +1,20 @@
+# Bench setup: open the bench, pick the card type (KIND: plain, photo or heavy), reset the stats.
+#   maestro test -e KIND=photo e2e/bench-setup.yaml
+appId: com.example.cardswipeexample
+env:
+  KIND: plain
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Bench"
+- runFlow:
+    when:
+      true: ${KIND != 'plain'}
+    commands:
+      - tapOn: "Card plain"
+- runFlow:
+    when:
+      true: ${KIND == 'heavy'}
+    commands:
+      - tapOn: "Card photo"
+- tapOn: "Reset"

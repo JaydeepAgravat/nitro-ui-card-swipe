@@ -1,0 +1,14 @@
+{
+  "label": "android 35 block flight 1500ms, fly 2s",
+  "date": "2026-12-09T17:16:47.231Z",
+  "build": "release",
+  "device": "emulator/simulator",
+  "result": {
+    "cards": {
+      "movedWhileFrozen": 1,
+      "frozenFrames": 28,
+      "movedWhileRunning": 2,
+      "runningFrames": 11
+    }
+  }
+}

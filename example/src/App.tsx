@@ -1,29 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
-import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
+import { Text, View } from 'nitro-ui-renderer'
 import { CardSwipe, type CardSwipeRef, type Direction } from 'nitro-ui-card-swipe'
+import { Bench } from './Bench'
+import { Button } from './Button'
+import { ProfileCard, profiles } from './Cards'
 
-interface Profile {
-  id: string
-  name: string
-  color: number
-}
-
-const COLORS = [0xe8590cff, 0x1c7ed6ff, 0x2f9e44ff, 0xae3ec9ff, 0xf08c00ff, 0x0c8599ff, 0xc2255cff, 0x5c940dff]
-
-const PROFILES: Profile[] = Array.from({ length: 50 }, (_, i) => ({
-  id: `p${i}`,
-  name: `Card ${i}`,
-  color: COLORS[i % COLORS.length]!,
-}))
-
-function ProfileCard({ profile }: { profile: Profile }) {
-  return (
-    <View layout={{ flex: 1, padding: 24, justifyContent: 'flex-end' }} style={{ background: profile.color, cornerRadius: 20 }}>
-      <Text fontSize={40} color={0xffffffff}>{profile.name}</Text>
-      <Text fontSize={16} color={0xffffffcc} layout={{ marginTop: 6 }}>{profile.id}</Text>
-    </View>
-  )
-}
+const PROFILES = profiles(50)
 
 function Stamp({ text, color, side }: { text: string; color: number; side: 'left' | 'right' | 'center' }) {
   const position = side === 'left' ? { left: 24 } : side === 'right' ? { right: 24 } : { left: 0, right: 0, alignItems: 'center' as const }
@@ -42,24 +24,13 @@ const LABELS = {
   top: () => <Stamp text="SUPER" color={0xffffffff} side="center" />,
 }
 
-function Button({ label, onTap }: { label: string; onTap: () => void }) {
-  const recognizers = useMemo(() => {
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => onTap()
-    return [tap]
-  }, [onTap])
-  return (
-    <View
-      gestureRecognizers={recognizers}
-      layout={{ paddingVertical: 10, paddingHorizontal: 14, margin: 4 }}
-      style={{ background: 0xdee2e6ff, cornerRadius: 10 }}
-    >
-      <Text fontSize={16}>{label}</Text>
-    </View>
-  )
+export function App() {
+  const [bench, setBench] = useState(false)
+  if (bench) return <Bench />
+  return <Demo openBench={() => setBench(true)} />
 }
 
-export function App() {
+function Demo({ openBench }: { openBench: () => void }) {
   const deck = useRef<CardSwipeRef>(null)
   const [index, setIndex] = useState(0)
   const [last, setLast] = useState<Direction | 'none'>('none')
@@ -83,7 +54,7 @@ export function App() {
         infinite
         overlayLabels={LABELS}
         onTapCard={setTapped}
-        renderCard={(profile) => <ProfileCard profile={profile} />}
+        renderCard={(profile, i) => <ProfileCard profile={profile} index={i} />}
         layout={{ flex: 1, marginBottom: 24 }}
         onSwiped={(_, __, direction) => setLast(direction)}
         onIndexChange={(i) => {
@@ -97,6 +68,7 @@ export function App() {
         <Button label="Top" onTap={swipe.top} />
         <Button label="Bottom" onTap={swipe.bottom} />
         <Button label="Undo" onTap={swipe.back} />
+        <Button label="Bench" onTap={openBench} />
       </View>
       <Text fontSize={16} layout={{ marginTop: 12 }}>{`Index: ${index}`}</Text>
       <Text fontSize={16}>{`Last: ${last}`}</Text>

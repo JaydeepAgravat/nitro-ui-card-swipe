@@ -2,7 +2,18 @@
   "name": "nitro-ui-card-swipe",
   "version": "0.1.0",
   "description": "A card deck swiper for NitroUI. Pure TypeScript, no native code, no React renders while you drag.",
-  "keywords": ["nitro-ui", "nitroui", "nitro", "swiper", "deck", "cards", "swipe", "gesture", "ios", "android"],
+  "keywords": [
+    "nitro-ui",
+    "nitroui",
+    "nitro",
+    "swiper",
+    "deck",
+    "cards",
+    "swipe",
+    "gesture",
+    "ios",
+    "android"
+  ],
   "license": "MIT",
   "author": "Jaydeep Agravat",
   "repository": {
@@ -22,6 +33,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./probe": {
+      "types": "./src/probe.ts",
+      "default": "./src/probe.ts"
     },
     "./package.json": "./package.json"
   },

@@ -15,6 +15,7 @@ import { EXIT_ROTATION, exitPoint, exitVector, flyDuration, type Vector } from '
 import { labelDirection, labelOpacity } from './logic/label'
 import { dragProgress, place, rest, type PlaceConfig } from './logic/place'
 import { DIRECTIONS, placement, type Direction } from './logic/types'
+import { probe } from './probe'
 
 /** The part of a NitroUI `ViewRef` the engine uses. Tests pass a fake. */
 export interface CardView {
@@ -119,6 +120,8 @@ export class Engine {
   private disposed = false
   /** Last opacity written per label direction during a drag, so unchanged values are not written again. */
   private readonly shown = [0, 0, 0, 0]
+  /** Drag progress the cards behind were last placed for. Past the threshold it stays at 1, so they are left alone. */
+  private behindProgress = -1
   private readonly out = placement()
   private readonly unit: Vector = { x: 0, y: 0 }
   private readonly exit: Vector = { x: 0, y: 0 }
@@ -238,7 +241,15 @@ export class Engine {
     // rotated card (spike P5: reading against the card skews by the full rotation on iOS).
     const state = recognizer.state
     if (state === GestureRecognizerState.Changed) {
-      if (this.dragging) this.frame(recognizer, view)
+      if (!this.dragging) return
+      const timed = probe.frame
+      if (timed === null) {
+        this.frame(recognizer, view)
+        return
+      }
+      const start = performance.now()
+      this.frame(recognizer, view)
+      timed(performance.now() - start)
       return
     }
     if (state === GestureRecognizerState.Began) this.began(recognizer, view)
@@ -261,12 +272,16 @@ export class Engine {
       this.startY = t.y
     }
     for (let i = 0; i < 4; i++) this.shown[i] = -1
+    this.behindProgress = -1
     this.dragging = true
     this.host.onDragStart()
     this.frame(recognizer, container)
   }
 
-  /** The per-frame path: 9 JSI crossings with a 3-card stack, plus a label write when its step changes. */
+  /**
+   * The per-frame path: 7 JSI crossings with a 3-card stack (B2), 3 once the drag is past the threshold, plus a
+   * label write when its step changes.
+   */
   private frame(recognizer: PanGestureRecognizer, container: ViewSpec) {
     const view = this.host.viewAt(this.top)
     if (view === undefined) return
@@ -279,6 +294,16 @@ export class Engine {
     view.setTranslation(out.tx, out.ty, 0)
     view.setRotation(out.rotation)
     const progress = dragProgress(x, y, c)
+    if (progress !== this.behindProgress) this.placeBehind(progress)
+    this.showLabels(x, y)
+    const onSwiping = this.host.onSwiping
+    if (onSwiping !== undefined) onSwiping(x, y)
+  }
+
+  private placeBehind(progress: number) {
+    this.behindProgress = progress
+    const c = this.config
+    const out = this.out
     for (let d = 1; d < c.stackSize; d++) {
       const behind = this.host.viewAt(this.top + d)
       if (behind === undefined) break
@@ -286,9 +311,6 @@ export class Engine {
       behind.setTranslation(out.tx, out.ty, 0)
       behind.setScale(out.scale, out.scale, 1)
     }
-    this.showLabels(x, y)
-    const onSwiping = this.host.onSwiping
-    if (onSwiping !== undefined) onSwiping(x, y)
   }
 
   private showLabels(x: number, y: number) {

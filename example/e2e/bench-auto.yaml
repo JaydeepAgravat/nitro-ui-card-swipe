@@ -1,0 +1,11 @@
+# Bench: 100 programmatic swipes (B13 samples, B14 memory steps).
+appId: com.example.cardswipeexample
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Bench"
+- tapOn: "Reset"
+- tapOn: "Auto 100"
+- extendedWaitUntil:
+    visible: "Swipes: 100"
+    timeout: 90000

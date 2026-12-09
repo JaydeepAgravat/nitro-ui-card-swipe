@@ -1,0 +1,14 @@
+{
+  "label": "ios 26 block settle 1500ms, fly 2s",
+  "date": "2026-12-09T17:19:07.663Z",
+  "build": "release",
+  "device": "emulator/simulator",
+  "result": {
+    "cards": {
+      "movedWhileFrozen": 6,
+      "frozenFrames": 20,
+      "movedWhileRunning": 14,
+      "runningFrames": 19
+    }
+  }
+}
