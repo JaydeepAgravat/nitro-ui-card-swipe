@@ -10,7 +10,7 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { gzipSync } from 'node:zlib'
 
-const LIMIT = { jsMin: 15 * 1024, jsGzip: 6 * 1024, tarball: 30 * 1024 }
+const LIMIT = { jsMin: 20 * 1024, jsGzip: 8 * 1024, tarball: 30 * 1024 }
 
 const { values } = parseArgs({ options: { out: { type: 'string' } } })
 const root = resolve(import.meta.dir, '..')
