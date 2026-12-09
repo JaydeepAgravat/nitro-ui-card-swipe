@@ -16,3 +16,14 @@ First full run of the section 6 table, numbers in `results.md`, raw files in thi
 
 The spike's numbers (2026-12-09, days 1 and 2) are in `reports/nitro-ui-card-swipe spike results (2026-12-09).md` in
 the owner's notes, not in this repo.
+
+## 2026-12-09, day 6 follow-up: Maestro flows
+
+- Added the E2E screen and five flows: `flick`, `disabled`, `scroll`, `finite`, `cards-change`. With `deck.yaml`, all
+  six pass on the Android API 35 emulator. On the iPhone 17 simulator five pass; `flick` runs its swipe on Android only.
+- **iOS flick, checked by hand:** Maestro's 80 pt, 60 ms swipe never committed on iOS (3 tries). The same swipe sent
+  with the iOS Simulator tool (`swipe`, 0.06 s) committed: `Last: right p0`, `Index: 1`, `Aborted: 0`. So the deck
+  handles the flick; Maestro's iOS swipe probably lifts at no speed.
+- `cards-change` found that prepending a card moved the top card's index without `onIndexChange`. Fixed: it now
+  fires after the commit (also for a new `cardIndex` prop). Harness test added, passes on iOS. The Android harness
+  was not rerun (its debug build was deleted to free disk space); the Android `cards-change` flow covers the fix.
