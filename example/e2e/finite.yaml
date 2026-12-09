@@ -1,0 +1,31 @@
+appId: com.example.cardswipeexample
+name: A finite deck ends once and stays ended
+---
+- launchApp:
+    stopApp: true
+- tapOn: "E2E"
+- tapOn: "Finite off"
+- assertVisible: "Finite on"
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: "70%, 45%"
+          end: "5%, 47%"
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 1500
+- extendedWaitUntil:
+    visible: "Aborted: 0  All swiped: 1"
+    timeout: 3000
+- assertVisible: "Index: 3"
+- assertVisible: "Last: left p2"
+# Nothing left to drag.
+- swipe:
+    start: "70%, 45%"
+    end: "5%, 47%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible: "Index: 3"
+- assertVisible: "Aborted: 0  All swiped: 1"

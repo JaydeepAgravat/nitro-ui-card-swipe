@@ -1,0 +1,33 @@
+appId: com.example.cardswipeexample
+name: With verticalSwipe off, a vertical drag on the card scrolls the parent
+---
+- launchApp:
+    stopApp: true
+- tapOn: "E2E"
+- tapOn: "Scroll off"
+- assertVisible: "Top marker"
+# Vertical drag that starts on the card: the parent ScrollView takes it, the deck does not.
+- swipe:
+    start: "50%, 55%"
+    end: "50%, 20%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertNotVisible: "Top marker"
+- assertVisible: "Index: 0"
+- assertVisible: "Aborted: 0  All swiped: 0"
+# Back up, then a horizontal drag still swipes.
+- swipe:
+    start: "50%, 25%"
+    end: "50%, 75%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible: "Top marker"
+- swipe:
+    start: "30%, 40%"
+    end: "95%, 42%"
+    duration: 400
+- extendedWaitUntil:
+    visible: "Last: right p0"
+    timeout: 3000

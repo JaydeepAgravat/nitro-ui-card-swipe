@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Text, View } from 'nitro-ui-renderer'
 import { CardSwipe, type CardSwipeRef, type Direction } from 'nitro-ui-card-swipe'
 import { Bench } from './Bench'
+import { E2E } from './E2E'
 import { Button } from './Button'
 import { ProfileCard, profiles } from './Cards'
 
@@ -25,12 +26,13 @@ const LABELS = {
 }
 
 export function App() {
-  const [bench, setBench] = useState(false)
-  if (bench) return <Bench />
-  return <Demo openBench={() => setBench(true)} />
+  const [screen, setScreen] = useState<'demo' | 'bench' | 'e2e'>('demo')
+  if (screen === 'bench') return <Bench />
+  if (screen === 'e2e') return <E2E />
+  return <Demo openBench={() => setScreen('bench')} openE2E={() => setScreen('e2e')} />
 }
 
-function Demo({ openBench }: { openBench: () => void }) {
+function Demo({ openBench, openE2E }: { openBench: () => void; openE2E: () => void }) {
   const deck = useRef<CardSwipeRef>(null)
   const [index, setIndex] = useState(0)
   const [last, setLast] = useState<Direction | 'none'>('none')
@@ -69,6 +71,7 @@ function Demo({ openBench }: { openBench: () => void }) {
         <Button label="Bottom" onTap={swipe.bottom} />
         <Button label="Undo" onTap={swipe.back} />
         <Button label="Bench" onTap={openBench} />
+        <Button label="E2E" onTap={openE2E} />
       </View>
       <Text fontSize={16} layout={{ marginTop: 12 }}>{`Index: ${index}`}</Text>
       <Text fontSize={16}>{`Last: ${last}`}</Text>

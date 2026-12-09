@@ -1,0 +1,27 @@
+# The demo for the docs recordings: a few drags, a button swipe and an undo. Not a test.
+appId: com.example.cardswipeexample
+---
+- launchApp:
+    stopApp: true
+- waitForAnimationToEnd
+- swipe:
+    start: "35%, 40%"
+    end: "90%, 44%"
+    duration: 900
+- swipe:
+    start: "65%, 40%"
+    end: "10%, 46%"
+    duration: 900
+- swipe:
+    start: "50%, 55%"
+    end: "52%, 12%"
+    duration: 900
+- tapOn: "Right"
+- waitForAnimationToEnd
+- tapOn: "Undo"
+- waitForAnimationToEnd
+- swipe:
+    start: "35%, 40%"
+    end: "60%, 42%"
+    duration: 900
+- waitForAnimationToEnd

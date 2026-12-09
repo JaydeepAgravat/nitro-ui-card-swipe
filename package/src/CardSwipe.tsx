@@ -67,7 +67,7 @@ export interface CardSwipeProps<T> {
   onSwipedRight?: (index: number, card: T) => void
   onSwipedTop?: (index: number, card: T) => void
   onSwipedBottom?: (index: number, card: T) => void
-  /** After the direction callback, with the new top index. Also after `swipeBack` and jumps. */
+  /** After the direction callback, with the new top index. Also after `swipeBack`, jumps, and a `cards` change that moves the top card. */
   onIndexChange?: (index: number) => void
   /** When a finite deck runs out. Append cards here to keep going. */
   onSwipedAll?: () => void
@@ -272,6 +272,9 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
   engine.tap.isEnabled = props.onTapCard !== undefined
 
   // `cards` changed: stay on the same card by key. If it is gone, stay at the same place, so the next card shows.
+  // The top card's index moved without a swipe (cards changed, or a new `cardIndex`): tell the app after the commit,
+  // never during render.
+  const indexMoved = useRef(false)
   const lastCards = useRef(cards)
   if (lastCards.current !== cards) {
     const old = lastCards.current
@@ -287,6 +290,7 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
     if (next !== engine.top) {
       engine.resetTo(next)
       placed.current.length = 0
+      indexMoved.current = true
       setBase(next)
     }
   }
@@ -299,6 +303,7 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
     if (next !== engine.top) {
       engine.resetTo(next)
       placed.current.length = 0
+      indexMoved.current = true
       setBase(next)
     }
   }
@@ -306,6 +311,12 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
   const container = useRef<ViewRef>(null)
   const recognizers = useMemo(() => [engine.pan, engine.tap], [engine])
   useEffect(() => () => engine.dispose(), [engine])
+  useEffect(() => {
+    if (!indexMoved.current) return
+    indexMoved.current = false
+    const { cards, infinite = false, onIndexChange } = latest.current
+    onIndexChange?.(infinite ? cardAt(engine.settled, cards.length, true) : engine.settled)
+  })
 
   // B13 timing for the bench: from the render that moves the window to the end of its layout effect.
   const commitStart = useRef(0)

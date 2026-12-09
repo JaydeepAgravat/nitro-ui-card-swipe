@@ -1,0 +1,24 @@
+appId: com.example.cardswipeexample
+name: A disabled direction springs back, the others still commit
+---
+- launchApp:
+    stopApp: true
+- tapOn: "E2E"
+- tapOn: "No right off"
+- assertVisible: "No right on"
+- swipe:
+    start: "30%, 45%"
+    end: "95%, 47%"
+    duration: 500
+- extendedWaitUntil:
+    visible: "Aborted: 1  All swiped: 0"
+    timeout: 3000
+- assertVisible: "Index: 0"
+- swipe:
+    start: "70%, 45%"
+    end: "5%, 47%"
+    duration: 500
+- extendedWaitUntil:
+    visible: "Last: left p0"
+    timeout: 3000
+- assertVisible: "Index: 1"

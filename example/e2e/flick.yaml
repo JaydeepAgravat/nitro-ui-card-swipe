@@ -1,0 +1,26 @@
+appId: com.example.cardswipeexample
+name: A fast short flick commits below the distance threshold
+---
+# Android only. On the iOS simulator this Maestro swipe never committed (3 tries), while the same 80 pt in 60 ms through
+# the iOS Simulator tool did, so Maestro's iOS swipe probably lifts at no speed. iOS is checked by hand, see bench/log.md.
+- launchApp:
+    stopApp: true
+- tapOn: "E2E"
+- assertVisible: "Index: 0"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # About 80 pt in 60 ms: under the 25% distance threshold, well over 800 pt/s.
+      - retry:
+          maxRetries: 2
+          commands:
+            - swipe:
+                start: "45%, 45%"
+                end: "65%, 45%"
+                duration: 60
+            - extendedWaitUntil:
+                visible: "Last: right p0"
+                timeout: 3000
+      - assertVisible: "Index: 1"
+      - assertVisible: "Aborted: 0  All swiped: 0"

@@ -329,8 +329,10 @@ describe('cards changes', () => {
     const result = await render(<Deck cards={cards} deckRef={(r) => (deck = r)} />)
     await waitFor(() => expect(deck?.swipeRight()).toBe(true))
     await sleep(SETTLE)
-    await result.rerender(<Deck cards={[{ id: 'new' }, ...cards]} deckRef={(r) => (deck = r)} />)
+    const moved: number[] = []
+    await result.rerender(<Deck cards={[{ id: 'new' }, ...cards]} deckRef={(r) => (deck = r)} onIndexChange={(i) => moved.push(i)} />)
     expect(deck!.getCardIndex()).toBe(2)
+    await waitFor(() => expect(moved).toEqual([2]))
   })
 
   it('removing the top card shows the next one in its place', async () => {

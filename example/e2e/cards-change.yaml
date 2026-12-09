@@ -1,0 +1,27 @@
+appId: com.example.cardswipeexample
+name: After cards change, the same card stays on top and still swipes
+---
+- launchApp:
+    stopApp: true
+- tapOn: "E2E"
+- swipe:
+    start: "30%, 45%"
+    end: "95%, 47%"
+    duration: 400
+- extendedWaitUntil:
+    visible: "Last: right p0"
+    timeout: 3000
+- assertVisible: "Index: 1"
+# A card goes in front of the deck: card p1 stays on top, its index moves to 2.
+- tapOn: "Prepend card"
+- extendedWaitUntil:
+    visible: "Index: 2"
+    timeout: 3000
+- swipe:
+    start: "30%, 45%"
+    end: "95%, 47%"
+    duration: 400
+- extendedWaitUntil:
+    visible: "Last: right p1"
+    timeout: 3000
+- assertVisible: "Index: 3"
