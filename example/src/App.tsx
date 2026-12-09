@@ -25,6 +25,23 @@ function ProfileCard({ profile }: { profile: Profile }) {
   )
 }
 
+function Stamp({ text, color, side }: { text: string; color: number; side: 'left' | 'right' | 'center' }) {
+  const position = side === 'left' ? { left: 24 } : side === 'right' ? { right: 24 } : { left: 0, right: 0, alignItems: 'center' as const }
+  return (
+    <View layout={{ position: 'absolute', top: 32, ...position }}>
+      <View layout={{ paddingHorizontal: 12, paddingVertical: 4, borderWidth: 4 }} style={{ borderColor: color, cornerRadius: 10 }}>
+        <Text fontSize={34} color={color}>{text}</Text>
+      </View>
+    </View>
+  )
+}
+
+const LABELS = {
+  left: () => <Stamp text="NOPE" color={0xffffffff} side="right" />,
+  right: () => <Stamp text="LIKE" color={0xffffffff} side="left" />,
+  top: () => <Stamp text="SUPER" color={0xffffffff} side="center" />,
+}
+
 function Button({ label, onTap }: { label: string; onTap: () => void }) {
   const recognizers = useMemo(() => {
     const tap = new TapGestureRecognizer()
@@ -47,12 +64,14 @@ export function App() {
   const [index, setIndex] = useState(0)
   const [last, setLast] = useState<Direction | 'none'>('none')
   const [renders, setRenders] = useState(0)
+  const [tapped, setTapped] = useState(-1)
   const swipe = useMemo(
     () => ({
       left: () => deck.current?.swipeLeft(),
       right: () => deck.current?.swipeRight(),
       top: () => deck.current?.swipeTop(),
       bottom: () => deck.current?.swipeBottom(),
+      back: () => deck.current?.swipeBack(),
     }),
     [],
   )
@@ -62,6 +81,8 @@ export function App() {
         ref={deck}
         cards={PROFILES}
         infinite
+        overlayLabels={LABELS}
+        onTapCard={setTapped}
         renderCard={(profile) => <ProfileCard profile={profile} />}
         layout={{ flex: 1, marginBottom: 24 }}
         onSwiped={(_, __, direction) => setLast(direction)}
@@ -75,10 +96,11 @@ export function App() {
         <Button label="Right" onTap={swipe.right} />
         <Button label="Top" onTap={swipe.top} />
         <Button label="Bottom" onTap={swipe.bottom} />
+        <Button label="Undo" onTap={swipe.back} />
       </View>
       <Text fontSize={16} layout={{ marginTop: 12 }}>{`Index: ${index}`}</Text>
       <Text fontSize={16}>{`Last: ${last}`}</Text>
-      <Text fontSize={13} color={0x868e96ff}>{`Settles: ${renders}`}</Text>
+      <Text fontSize={13} color={0x868e96ff}>{`Settles: ${renders}  Tapped: ${tapped}`}</Text>
     </View>
   )
 }

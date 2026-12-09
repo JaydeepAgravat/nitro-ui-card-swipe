@@ -60,4 +60,15 @@ name: Drag, abort, buttons and quick swipes
     timeout: 3000
 - waitForAnimationToEnd:
     timeout: 2000
-- assertVisible: "Settles: 8"
+- assertVisible: "Settles: 8  Tapped: -1"
+# 5. Undo brings card 7 back.
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Index: 7"
+    timeout: 3000
+# 6. Tap the top card.
+- tapOn:
+    point: "50%, 40%"
+- extendedWaitUntil:
+    visible: ".*Tapped: 7"
+    timeout: 3000
