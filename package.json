@@ -11,7 +11,7 @@
   "scripts": {
     "typecheck": "bun run --cwd package typecheck && bun run --cwd example typecheck",
     "test": "bun test package",
-    "size": "bun scripts/size.ts"
+    "size": "NODE_ENV=production bun scripts/size.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

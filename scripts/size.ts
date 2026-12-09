@@ -2,7 +2,7 @@
 //
 //   bun scripts/size.ts [--out bench/size.json]
 //
-// JS: the root entry bundled and minified with react and NitroUI left external (the app has them already).
+// JS: the root entry bundled and minified (production JSX, as in an app's release bundle) with react and NitroUI left external (the app has them already).
 // Tarball: `npm pack --dry-run` of package/, which also proves no native folders are shipped.
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
