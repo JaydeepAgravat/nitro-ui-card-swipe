@@ -1,0 +1,24 @@
+{
+  "name": "nitro-ui-card-swipe-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "package"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "bun run --cwd package typecheck",
+    "test": "bun test package",
+    "size": "bun scripts/size.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/react": "19.3.0",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-core": "0.4.0",
+    "nitro-ui-renderer": "0.4.0",
+    "react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

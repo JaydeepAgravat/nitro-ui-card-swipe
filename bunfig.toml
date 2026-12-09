@@ -1,0 +1,3 @@
+[install]
+# NitroUI resolves nitro-core by walking up from each module, so keep a hoisted layout.
+linker = "hoisted"

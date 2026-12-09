@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# NitroUI build output (example app)
+**/nitrogen/generated/
+.nitro/
+.build/
+.swiftpm/
+**/xcuserdata/
+DerivedData/
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+**/build/
+
+# Docs build
+docs/.next/
+docs/out/
+
+# Packaging and tooling
+*.tgz
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
