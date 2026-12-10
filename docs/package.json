@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "fumadocs-mdx && next dev",
-    "build": "fumadocs-mdx && next build",
-    "typecheck": "fumadocs-mdx && next typegen && tsc --noEmit"
+    "dev": "bun scripts/sync-logic.ts && fumadocs-mdx && next dev",
+    "build": "bun scripts/sync-logic.ts && fumadocs-mdx && next build",
+    "typecheck": "bun scripts/sync-logic.ts && fumadocs-mdx && next typegen && tsc --noEmit"
   },
   "dependencies": {
     "fumadocs-core": "16.14.0",
