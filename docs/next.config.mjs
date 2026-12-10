@@ -1,7 +1,8 @@
 import { createMDX } from 'fumadocs-mdx/next'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('.', import.meta.url))
+// The repo root, so the playground can import the package's own logic from ../package/src/logic.
+const root = fileURLToPath(new URL('..', import.meta.url))
 const withMDX = createMDX()
 
 // A static export for GitHub Pages. The site lives under /nitro-ui-card-swipe there;

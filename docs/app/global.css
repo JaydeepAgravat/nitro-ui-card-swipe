@@ -83,3 +83,64 @@ body {
 #nd-page figure.shiki {
   box-shadow: none;
 }
+
+/* The logo's three card tones. */
+:root {
+  --mark-1: #f6c3a6;
+  --mark-2: #ee8b55;
+  --mark-3: #d94a00;
+}
+.dark {
+  --mark-1: #6b3a22;
+  --mark-2: #b4541f;
+  --mark-3: #ff7a33;
+}
+
+/* Code colours for the playground's highlighter, warm like the site. */
+.code-surface {
+  background: #fbf9f4;
+  color: #3b2720;
+}
+.dark .code-surface {
+  background: #150e0a;
+  color: #eadfd3;
+}
+.tok-comment { color: #a3948a; font-style: italic; }
+.tok-string { color: #2f7d4f; }
+.tok-number { color: #b5530f; }
+.tok-keyword { color: #b02a5b; }
+.tok-tag { color: #1f6fb2; }
+.tok-type { color: #7a3fb8; }
+.tok-attr { color: #9a5b00; }
+.tok-punct { color: #8f7f74; }
+.dark .tok-comment { color: #7d6d62; }
+.dark .tok-string { color: #8fd3a5; }
+.dark .tok-number { color: #ffab70; }
+.dark .tok-keyword { color: #ff8fb8; }
+.dark .tok-tag { color: #79c0ff; }
+.dark .tok-type { color: #d2a8ff; }
+.dark .tok-attr { color: #f5c26b; }
+.dark .tok-punct { color: #9c8b7e; }
+
+/* Home page: a soft grain-free glow behind the hero. */
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 75% 35%, rgb(255 122 51 / 0.18), transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgb(236 72 153 / 0.08), transparent 70%);
+}
+.dark .hero-glow {
+  background:
+    radial-gradient(60% 50% at 75% 35%, rgb(255 122 51 / 0.16), transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgb(236 72 153 / 0.08), transparent 70%);
+}
+@keyframes nudge {
+  0%, 70%, 100% { transform: translateX(0) rotate(0); }
+  78% { transform: translateX(18px) rotate(2deg); }
+  88% { transform: translateX(-6px) rotate(-0.6deg); }
+}
+.hint-nudge { animation: nudge 3.6s ease-in-out 1.2s 2; }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in { display: inline-block; animation: pop-in 0.25s ease-out; }

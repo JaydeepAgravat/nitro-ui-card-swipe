@@ -6,7 +6,11 @@ import { source } from '@/source'
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <DocsLayout tree={source.pageTree} nav={{ title: <Logo />, url: '/' }} githubUrl={repoUrl}>
+    <DocsLayout
+      tree={source.pageTree}
+      nav={{ title: <Logo />, url: '/' }}
+      githubUrl={repoUrl}
+      links={[{ text: 'Playground', url: '/playground' }]}>
       {children}
     </DocsLayout>
   )
