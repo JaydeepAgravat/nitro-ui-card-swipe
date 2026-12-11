@@ -1,0 +1,33 @@
+name: Publish
+
+# Publishes package/ to npm when a GitHub release is published. Uses npm trusted publishing (OIDC): no npm token
+# is stored in the repository. The trusted publisher on npmjs.com names this file.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Checks
+        run: bun run typecheck && bun run test && bun run size
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Tag matches the package version
+        run: test "v$(node -p "require('./package/package.json').version")" = "${{ github.event.release.tag_name }}"
+      - name: Publish
+        working-directory: package
+        run: npm publish
