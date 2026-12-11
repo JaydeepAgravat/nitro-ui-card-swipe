@@ -1,0 +1,30 @@
+Memory recheck, 2026-12-11. Pixel_10 emulator (API 37), release example app, bench screen, deck of 10, "Auto 100".
+Readings: dumpsys meminfo (Native Heap allocated, TOTAL PSS), in KB.
+"Both GCs" = Hermes gc() (bench GC button) then a forced ART GC (am dumpheap -g, file deleted after).
+
+1. Control: Animators only ("Anim 300" x6 = 1,800 animators, no swipes)
+   baseline after both GCs        native 20,723
+   after 1,800 animators          native 22,246 (+1,523)
+   after Hermes gc()              native 21,934
+   after forced ART GC            native 20,147 (below baseline)
+   Conclusion: NitroUI Animators do not keep native memory. Their C++ part is freed when ART collects the
+   Kotlin HybridAnimator, which only a forced or natural ART GC does. Hermes gc() and trim do not force it.
+   The day-6 note ("about 1 KB each that GC does not give back") was wrong.
+
+2. Swipes, published 0.1.0 code (4bf3d7d), 100 warm-up swipes then both GCs, then 700 swipes
+   swipes  native   PSS
+   100     48,107   83,897   (after both GCs)
+   200     54,852   97,002
+   300     48,471   96,323
+   400     55,464   99,859
+   468     54,565  101,043   (one Auto run stopped early)
+   571     50,460  102,452
+   671     54,398  104,044
+   771     56,456  104,748
+   771     55,928  103,260   (after both GCs)
+   Native heap moves between 48 and 56 MB with no clear trend after 300 swipes. PSS rises about 1.3 MB per
+   100 swipes from 400 to 771 and both GCs give back about 1.5 MB. Source not traced (not native heap,
+   not Java heap, not views: 68 views at the end). Emulator only.
+
+3. Same, pre-release code (8ef1f76), 400 swipes: native 51,775 at 100 (after both GCs), 51,626 at 400,
+   51,185 after both GCs. PSS 87,718 then 99,349, 98,117 after both GCs.

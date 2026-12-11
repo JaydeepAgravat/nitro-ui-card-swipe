@@ -30,7 +30,7 @@ At 0.27 ms, a drag frame uses about 3% of a 120 Hz frame.
 
 NitroUI runs JavaScript on the main thread. On Android the animations run there too, so if your code blocks while a card is flying out, the card stops until it is done. The deck's swipe callbacks run after the fly-out for this reason. On iOS the animation keeps going. See [Writing fast cards](/docs/guides/fast-cards).
 
-On Android each NitroUI `Animator` keeps about 1 KB of native memory after it ends. A swipe uses 3, so memory grows by about 0.3 MB per 100 swipes there. The deck's views and JavaScript heap stay flat. iOS memory is flat after a 300-swipe warm-up.
+On the Android emulator, total app memory (PSS) grew by about 1 MB per 100 swipes after warm-up, and the cause is not traced yet. The deck's views, JavaScript heap and native heap stay level, and NitroUI animators free their memory once Android's garbage collector runs. Not yet measured on a real phone. iOS memory is flat after a 300-swipe warm-up.
 
 ## Pure TypeScript against a native driver
 

@@ -14,6 +14,6 @@ description: What was tested, and how iOS and Android differ.
 
 - **Busy JavaScript during a fly-out.** iOS animations keep running. Android animations stop until JavaScript is free.
 - **Android animator duration scale.** The deck works at 0 (no animations) and at 5x: a card counts as gone only once it is off screen.
-- **Memory.** Android keeps about 1 KB per NitroUI `Animator`, so long sessions grow slowly. iOS stays flat.
+- **Memory.** On the Android emulator, total memory grew by about 1 MB per 100 swipes; the cause is not traced yet. iOS stays flat.
 
 Left and right are physical directions, also in right-to-left languages.

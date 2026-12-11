@@ -13,6 +13,8 @@ First full run of the section 6 table, numbers in `results.md`, raw files in thi
   commits, idle deferral, history cap, undo, end of deck, dispose, invariant 3.
 - Found: NitroUI Animators keep about 1 KB of native memory each on Android (control run). Most of Android's B14
   growth. Candidate upstream issue.
+  Corrected 2026-12-11: wrong. A forced ART GC gives it all back; see `bench/mem-2026-12-11.txt`. Not an
+  upstream issue.
 
 The spike's numbers (2026-12-09, days 1 and 2) are in `reports/nitro-ui-card-swipe spike results (2026-12-09).md` in
 the owner's notes, not in this repo.

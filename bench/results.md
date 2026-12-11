@@ -33,12 +33,13 @@ drag, but iOS p95 moved only from 0.27 to 0.26 ms. On the simulator the time is 
 At 0.27 ms a drag frame uses about 3% of an 8.3 ms (120 Hz) frame.
 
 **B14 on Android.** The deck holds 61 native views from the first swipe to the 900th, and the Hermes heap never
-grows past its 8 MB, so neither cards nor JS objects pile up. What grows is the native heap. A control run with no
-swipes (`Anim 300` in the bench) shows that each NitroUI `Animator` keeps about 1 KB of native memory that neither
-`gc()` nor a trim signal gives back. A swipe creates 3, which accounts for about two thirds of the native heap growth.
-The rest of the PSS growth was not traced. The Animator part belongs to NitroUI, not to the
-deck, and is worth an upstream issue with the control numbers (`bench/mem-day6.txt`). The deck cannot avoid it: the
-Animator API has no way to reuse an animator.
+grows past its 8 MB, so neither cards nor JS objects pile up. What grows is total memory (PSS). A control run with no
+swipes (`Anim 300` in the bench) seemed to show that each NitroUI `Animator` keeps about 1 KB of native memory.
+**Corrected 2026-12-11: that was wrong.** A forced ART garbage collection (`am dumpheap -g`) gives all of it back:
+the animator's native part waits for ART to collect its Kotlin object, which `gc()` and trim do not force. A
+recheck over 771 swipes found the native heap level (48 to 56 MB, no trend) and PSS still rising about 1.3 MB per
+100 swipes, cause not traced (`bench/mem-2026-12-11.txt`). Nothing here is a NitroUI issue. Next step: trace the PSS growth
+on a real phone.
 
 **B5 and B7.** The emulator draws no frame faster than about 17 ms, so a p95 of 17 ms is its floor, not the deck's
 cost. Real phone numbers are needed before the README can say anything about frame times.

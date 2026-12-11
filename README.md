@@ -118,7 +118,7 @@ These are simulator and emulator numbers. Frame rates are not claimed until they
 
 - **Android, blocking JavaScript mid-flight.** NitroUI runs JavaScript on the main thread, and Android animations run there too. If your code blocks while a card is flying out, the card stops until it is done. Do heavy work in `onSwiped`, which runs after the fly-out. iOS animations keep running.
 - **Same-frame commands after a jump or undo.** `jumpToCardIndex` and `swipeBack` move the deck on the next frame. A swipe command in that same frame returns `false`.
-- **Android memory.** Each NitroUI `Animator` keeps about 1 KB of native memory, and a swipe uses 3, so long sessions grow by about 0.3 MB per 100 swipes on Android. The deck's own views and JavaScript stay flat. iOS stays flat after warm-up.
+- **Android memory.** On the Android emulator, total app memory (PSS) grew by about 1 MB per 100 swipes after warm-up, and the cause is not traced yet. The deck's views, JavaScript heap and native heap stay level, and NitroUI animators free their memory. iOS stays flat after warm-up. Not yet measured on a real phone.
 - **No `zIndex` in NitroUI 0.4.0.** Cards draw in child order, and back cards peek out below the deck's bottom edge by `stackSeparation` per card. Leave room under the deck.
 
 ## How it works

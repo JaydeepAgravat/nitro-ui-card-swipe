@@ -88,8 +88,9 @@ the first layout effect retries on the next animation frame until the size is kn
 
 NitroUI's `Animator` has no completion callback, hence the settle check. The engine only calls
 `stopAnimation(true)`: on iOS `stopAnimation(false)` leaves a property animator stopped but not finished, and NitroUI
-does not expose `finishAnimation`. On Android, each Animator keeps about 1 KB of native memory after it ends
-(`bench/mem-day6.txt`). That is NitroUI's, and the deck cannot reuse animators to avoid it.
+does not expose `finishAnimation`. On Android, an Animator's native part is freed when ART collects its Kotlin
+object, so native memory can sit high until an ART garbage collection runs. It is not kept
+(`bench/mem-2026-12-11.txt`).
 
 ## Tests
 
