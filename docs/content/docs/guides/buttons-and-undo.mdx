@@ -28,6 +28,6 @@ A button swipe goes through the same path as a finger: the same fly-out, the sam
 
 ## Jump
 
-`jumpToCardIndex(index)` puts `index` on top at once, without animation, and clears the undo history. Changing the `cardIndex` prop does the same.
+`jumpToCardIndex(index)` puts `index` on top at once, without animation, and clears the undo history. It returns `false` while a card is moving. Changing the `cardIndex` prop also jumps and clears the history, but it does not wait: cards still flying land at once and get their callbacks.
 
 Both move the deck on the next frame. A swipe command in that same frame returns `false`.

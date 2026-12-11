@@ -19,4 +19,6 @@ For one swipe the order is `onSwipeCommit`, then once the card is off screen `on
 
 With two cards in flight, callbacks run in the order the cards were swiped, even if the second one lands first.
 
+`index` and `card` are the swiped card and the index it had when it was swiped, even if `cards` changed while it was flying. A `cards` change or a new `cardIndex` that moves the top card lands the cards in flight at once; their callbacks run right after that render, before its `onIndexChange`. A finger that was down then gets `onDragEnd`, and its drag is dropped.
+
 `Direction` is `'left' | 'right' | 'top' | 'bottom'`, exported from the package.

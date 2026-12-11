@@ -123,7 +123,8 @@ function make(cards = 10, stackSize = 3) {
       labelAt: () => undefined,
       hasCard: (p) => p >= 0 && p < length,
       onCommit: (p, d) => own.push(`commit ${p} ${d}`),
-      onSettle: (p, d) => own.push(`settle ${p} ${d}`),
+      capture: (p) => `card${p}`,
+      onSettle: (p, d, t) => own.push(`settle ${p} ${d}${t === `card${p}` ? '' : ` token ${String(t)}`}`),
       onAbort: () => own.push('abort'),
       onDragStart: () => {},
       onDragEnd: () => {},
@@ -339,4 +340,80 @@ describe('state', () => {
       expect(views[2]!.rotation).toBe(0)
     }
   })
+})
+
+describe('rebase (cards changed, or a new cardIndex)', () => {
+  // A prepend: every swiped card moves one place down.
+  const prepend = (position: number) => position + 1
+
+  test('cards in flight land at once and are handed back in swipe order, not dropped', () => {
+    engine.swipe('right')
+    engine.swipe('left')
+    const r = engine.rebase(3, prepend)
+    expect(r.landed).toEqual([
+      { position: 0, direction: 'right', token: 'card0' },
+      { position: 1, direction: 'left', token: 'card1' },
+    ])
+    expect(r.dragEnded).toBe(false)
+    expect(engine.inFlight).toBe(0)
+    expect([engine.top, engine.settled]).toEqual([3, 3])
+    expect(views[0]!.alpha).toBe(0)
+    expect(views[1]!.alpha).toBe(0)
+  })
+
+  test('a landed card is never settled a second time by its old timer', async () => {
+    engine.swipe('right')
+    engine.rebase(2, prepend)
+    await flown()
+    expect(log.filter((l) => l.startsWith('settle'))).toEqual([])
+  })
+
+  test('the undo history follows the cards to their new places', async () => {
+    engine.swipe('right')
+    await flown()
+    engine.swipe('left')
+    engine.rebase(3, prepend)
+    expect(engine.swipeBack()).toBe(true)
+    expect(engine.top).toBe(2)
+    expect(log.at(-1)).toBe('window 2')
+    engine.placeAtRest(2, views[2]!, true)
+    expect(engine.swipeBack()).toBe(true)
+    expect(log.at(-1)).toBe('window 1')
+  })
+
+  test('a swiped card that is gone from cards drops out of the history', async () => {
+    engine.swipe('right')
+    await flown()
+    engine.swipe('right')
+    await flown()
+    // card0 removed: card1 moves to 0, the top card (2) to 1.
+    engine.rebase(1, (p, token) => (token === 'card0' ? null : p - 1))
+    expect(engine.swipeBack()).toBe(true)
+    expect(engine.top).toBe(0)
+    engine.placeAtRest(0, views[0]!, true)
+    expect(engine.swipeBack()).toBe(false)
+  })
+
+  test('without a remap (a new cardIndex) the history is cleared but flights still land', () => {
+    engine.swipe('right')
+    const r = engine.rebase(7, null)
+    expect(r.landed.map((l) => l.token)).toEqual(['card0'])
+    expect(engine.swipeBack()).toBe(false)
+  })
+
+  test('a finger down is dropped and reported, and its release does nothing', () => {
+    drag(State.Began, 0)
+    drag(State.Changed, 150)
+    const r = engine.rebase(1, prepend)
+    expect(r.dragEnded).toBe(true)
+    drag(State.Ended, 150)
+    expect(log.filter((l) => l.startsWith('commit'))).toEqual([])
+    expect(engine.swipe('right')).toBe(true)
+  })
+})
+
+test('settle callbacks carry the token captured at commit', async () => {
+  engine.swipe('right')
+  await flown()
+  expect(log).toContain('settle 0 right')
 })

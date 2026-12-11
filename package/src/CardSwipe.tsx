@@ -1,6 +1,6 @@
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { View, type ViewProps, type ViewRef } from 'nitro-ui-renderer'
-import { Engine, type EngineConfig, type EngineHost } from './Engine'
+import { Engine, type EngineConfig, type EngineHost, type Landed, type Remap } from './Engine'
 import { cardAt, slotOf, startPosition, visibleWindow } from './logic/deck'
 import { DIRECTIONS, type Direction } from './logic/types'
 import { probe } from './probe'
@@ -92,6 +92,15 @@ const HIDDEN = { opacity: 0 } as const
 
 type SetRef = (view: ViewRef | null) => void
 
+/** What the deck remembers about a swiped card at release, so its callbacks name it even if `cards` changes. */
+interface Swiped {
+  index: number
+  card: unknown
+  key: string
+}
+
+const indexKey = (_: unknown, i: number) => String(i)
+
 interface SlotProps {
   card: unknown
   index: number
@@ -156,6 +165,18 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
   const placed = useRef<string[]>([])
   const placedLook = useRef('')
 
+  // The direction callbacks for a card that left, with the card and index it had when it was swiped.
+  const swiped = (token: Swiped, direction: Direction) => {
+    const p = latest.current
+    const card = token.card as T
+    const index = token.index
+    p.onSwiped?.(index, card, direction)
+    if (direction === 'left') p.onSwipedLeft?.(index, card)
+    else if (direction === 'right') p.onSwipedRight?.(index, card)
+    else if (direction === 'top') p.onSwipedTop?.(index, card)
+    else p.onSwipedBottom?.(index, card)
+  }
+
   const engine = useMemo(() => {
     const publicIndex = (position: number) => {
       const { cards, infinite = false } = latest.current
@@ -177,22 +198,22 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
         const { cards, infinite = false } = latest.current
         return cardAt(position, cards.length, infinite) >= 0
       },
+      capture(position): Swiped {
+        const { cards, infinite = false, keyExtractor } = latest.current
+        const index = cardAt(position, cards.length, infinite)
+        const card = cards[index]!
+        return { index, card, key: (keyExtractor ?? indexKey)(card, index) }
+      },
       onCommit(position, direction) {
         const { cards, infinite = false, onSwipeCommit } = latest.current
         if (onSwipeCommit === undefined) return
         const index = cardAt(position, cards.length, infinite)
         onSwipeCommit(direction, index, cards[index]!)
       },
-      onSettle(position, direction) {
+      onSettle(position, direction, token) {
+        swiped(token as Swiped, direction)
         const p = latest.current
         const { cards, infinite = false } = p
-        const index = cardAt(position, cards.length, infinite)
-        const card = cards[index]!
-        p.onSwiped?.(index, card, direction)
-        if (direction === 'left') p.onSwipedLeft?.(index, card)
-        else if (direction === 'right') p.onSwipedRight?.(index, card)
-        else if (direction === 'top') p.onSwipedTop?.(index, card)
-        else p.onSwipedBottom?.(index, card)
         p.onIndexChange?.(publicIndex(position + 1))
         if (!infinite && position + 1 === cards.length) p.onSwipedAll?.()
       },
@@ -271,15 +292,28 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
   engine.host.onSwiping = props.onSwiping === undefined ? undefined : swiping
   engine.tap.isEnabled = props.onTapCard !== undefined
 
-  // `cards` changed: stay on the same card by key. If it is gone, stay at the same place, so the next card shows.
-  // The top card's index moved without a swipe (cards changed, or a new `cardIndex`): tell the app after the commit,
-  // never during render.
+  // The top card's index moved without a swipe (cards changed, or a new `cardIndex`). Cards that were in flight
+  // land at once; their callbacks, `onDragEnd` for a dropped drag, and `onIndexChange` run after the commit, never
+  // during render.
   const indexMoved = useRef(false)
+  const landed = useRef<Landed[]>([])
+  const dragEnded = useRef(false)
+  const rebase = (next: number, remap: Remap | null) => {
+    const r = engine.rebase(next, remap)
+    landed.current.push(...r.landed)
+    if (r.dragEnded) dragEnded.current = true
+    placed.current.length = 0
+    indexMoved.current = true
+    setBase(next)
+  }
+
+  // `cards` changed: stay on the same card by key. If it is gone, stay at the same place, so the next card shows.
+  // Swiped cards (in flight, and in the undo history) follow their keys too.
   const lastCards = useRef(cards)
   if (lastCards.current !== cards) {
     const old = lastCards.current
     lastCards.current = cards
-    const keyOf = props.keyExtractor ?? ((_: T, i: number) => String(i))
+    const keyOf = props.keyExtractor ?? indexKey
     const oldIndex = cardAt(engine.top, old.length, infinite)
     let next = startPosition(engine.top, cards.length, infinite)
     if (oldIndex >= 0) {
@@ -288,24 +322,26 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
       if (found >= 0) next = infinite ? engine.top - oldIndex + found : found
     }
     if (next !== engine.top) {
-      engine.resetTo(next)
-      placed.current.length = 0
-      indexMoved.current = true
-      setBase(next)
+      let byKey: Map<string, number> | null = null
+      rebase(next, (position, token) => {
+        if (byKey === null) {
+          byKey = new Map()
+          for (let i = 0; i < cards.length; i++) byKey.set(keyOf(cards[i]!, i), i)
+        }
+        const { index, key } = token as Swiped
+        const found = byKey.get(key)
+        if (found === undefined) return null
+        return infinite ? position - index + found : found
+      })
     }
   }
 
-  // A later `cardIndex` jumps.
+  // A later `cardIndex` jumps: cards in flight still get their callbacks; the undo history is cleared.
   const lastCardIndex = useRef(cardIndex)
   if (lastCardIndex.current !== cardIndex) {
     lastCardIndex.current = cardIndex
     const next = startPosition(cardIndex, cards.length, infinite)
-    if (next !== engine.top) {
-      engine.resetTo(next)
-      placed.current.length = 0
-      indexMoved.current = true
-      setBase(next)
-    }
+    if (next !== engine.top) rebase(next, null)
   }
 
   const container = useRef<ViewRef>(null)
@@ -314,8 +350,16 @@ export function CardSwipe<T>(props: CardSwipeProps<T>) {
   useEffect(() => {
     if (!indexMoved.current) return
     indexMoved.current = false
-    const { cards, infinite = false, onIndexChange } = latest.current
+    const done = landed.current
+    landed.current = []
+    for (const card of done) swiped(card.token as Swiped, card.direction)
+    if (dragEnded.current) {
+      dragEnded.current = false
+      latest.current.onDragEnd?.()
+    }
+    const { cards, infinite = false, onIndexChange, onSwipedAll } = latest.current
     onIndexChange?.(infinite ? cardAt(engine.settled, cards.length, true) : engine.settled)
+    if (done.length > 0 && !infinite && engine.settled >= cards.length) onSwipedAll?.()
   })
 
   // B13 timing for the bench: from the render that moves the window to the end of its layout effect.

@@ -349,6 +349,47 @@ describe('cards changes', () => {
     expect(seen).toEqual(['c0', 'c2'])
   })
 
+  it('a card prepended during a fly-out: the swiped card still gets onSwiped, and undo follows the cards', async () => {
+    let deck: CardSwipeRef | null = null
+    const seen: string[] = []
+    const onSwiped = (i: number, c: Card) => seen.push(`${i} ${c.id}`)
+    const cards = cardsOf(10)
+    const result = await render(<Deck cards={cards} deckRef={(r) => (deck = r)} onSwiped={onSwiped} />)
+    await waitFor(() => expect(deck?.swipeRight()).toBe(true))
+    await sleep(SETTLE)
+    expect(seen).toEqual(['0 c0'])
+    // c1 is on top. Swipe it, and prepend a card 100 ms into its fly-out.
+    expect(deck!.swipeRight()).toBe(true)
+    await sleep(100)
+    await result.rerender(<Deck cards={[{ id: 'new' }, ...cards]} deckRef={(r) => (deck = r)} onSwiped={onSwiped} />)
+    await waitFor(() => expect(seen).toEqual(['0 c0', '1 c1']))
+    expect(deck!.getCardIndex()).toBe(3)
+    await sleep(SETTLE)
+    expect(seen).toEqual(['0 c0', '1 c1'])
+    // Undo brings back c1, then c0, at their new places.
+    expect(deck!.swipeBack()).toBe(true)
+    expect(deck!.getCardIndex()).toBe(2)
+    await sleep(SETTLE)
+    expect(deck!.swipeBack()).toBe(true)
+    expect(deck!.getCardIndex()).toBe(1)
+  })
+
+  it('a new cardIndex during a fly-out: onSwiped still fires, the undo history is cleared', async () => {
+    let deck: CardSwipeRef | null = null
+    const seen: string[] = []
+    const onSwiped = (i: number, c: Card) => seen.push(`${i} ${c.id}`)
+    const cards = cardsOf(10)
+    const result = await render(<Deck cards={cards} deckRef={(r) => (deck = r)} onSwiped={onSwiped} />)
+    await waitFor(() => expect(deck?.swipeRight()).toBe(true))
+    await sleep(100)
+    await result.rerender(<Deck cards={cards} cardIndex={5} deckRef={(r) => (deck = r)} onSwiped={onSwiped} />)
+    await waitFor(() => expect(seen).toEqual(['0 c0']))
+    expect(deck!.getCardIndex()).toBe(5)
+    await sleep(SETTLE)
+    expect(seen).toEqual(['0 c0'])
+    expect(deck!.swipeBack()).toBe(false)
+  })
+
   it('removing cards past the end clamps the index', async () => {
     let deck: CardSwipeRef | null = null
     const cards = cardsOf(10)

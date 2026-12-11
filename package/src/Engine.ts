@@ -58,8 +58,11 @@ export interface EngineHost {
   labelAt(position: number, direction: Direction): LabelView | undefined
   /** Whether a card exists at `position` (finite decks end). */
   hasCard(position: number): boolean
+  /** What the host needs later about the card at `position` (its card and key), read at commit. */
+  capture(position: number): unknown
   onCommit(position: number, direction: Direction): void
-  onSettle(position: number, direction: Direction): void
+  /** `token` is what `capture` returned at commit, so the callback names the swiped card even if `cards` changed. */
+  onSettle(position: number, direction: Direction, token: unknown): void
   onAbort(): void
   onDragStart(): void
   onDragEnd(): void
@@ -91,6 +94,7 @@ interface Flight {
   x: number
   y: number
   rotation: number
+  token: unknown
 }
 
 interface Gone {
@@ -99,7 +103,18 @@ interface Gone {
   x: number
   y: number
   rotation: number
+  token: unknown
 }
+
+/** A card that was in flight when the deck was rebased. Its settle callbacks are the host's to run, after the commit. */
+export interface Landed {
+  position: number
+  direction: Direction
+  token: unknown
+}
+
+/** A swiped card's position in the new `cards`, or `null` when it is gone. */
+export type Remap = (position: number, token: unknown) => number | null
 
 export class Engine {
   readonly pan: PanGestureRecognizer
@@ -154,7 +169,7 @@ export class Engine {
     this.container = view
   }
 
-  /** Start over at `position` (mount, jump, cards replaced). Drops flights and history without callbacks. */
+  /** Start over at `position` (mount, jump while idle). Drops flights and history without callbacks. */
   resetTo(position: number) {
     this.stopReset()
     for (const flight of this.flights) flight.animator.stopAnimation(true)
@@ -164,6 +179,48 @@ export class Engine {
     this.top = position
     this.settled = position
     this.dragging = false
+  }
+
+  /**
+   * The top card moved without a swipe (`cards` changed, or a new `cardIndex`). Cards in flight land at once and
+   * are returned in swipe order: they were swiped, so the host runs their callbacks, after the commit (never during
+   * render). With `remap`, the undo history (and a pending undo) follows the cards to their new positions; cards that
+   * are gone drop out of it. With `null` it is cleared, as for a jump. `dragEnded` says a finger was down: the drag is
+   * dropped and the host owes `onDragEnd`.
+   */
+  rebase(position: number, remap: Remap | null): { landed: Landed[]; dragEnded: boolean } {
+    this.stopReset()
+    const landed: Landed[] = []
+    for (const flight of this.flights) {
+      flight.animator.stopAnimation(true)
+      flight.view.opacity = 0
+      landed.push({ position: flight.position, direction: flight.direction, token: flight.token })
+      this.history.push({ position: flight.position, direction: flight.direction, x: flight.x, y: flight.y, rotation: flight.rotation, token: flight.token })
+    }
+    this.flights.length = 0
+    if (this.history.length > HISTORY) this.history.splice(0, this.history.length - HISTORY)
+    if (remap === null) {
+      this.history.length = 0
+      this.pendingBack = null
+    } else {
+      this.history = this.history.filter((gone) => {
+        const next = remap(gone.position, gone.token)
+        if (next === null) return false
+        gone.position = next
+        return true
+      })
+      const back = this.pendingBack
+      if (back !== null) {
+        const next = remap(back.position, back.token)
+        if (next === null) this.pendingBack = null
+        else back.position = next
+      }
+    }
+    const dragEnded = this.dragging
+    this.dragging = false
+    this.top = position
+    this.settled = position
+    return { landed, dragEnded }
   }
 
   get inFlight(): number {
@@ -371,6 +428,7 @@ export class Engine {
     const ey = end.y
     const duration = flyDuration(Math.hypot(ex - x, ey - y), Math.hypot(vx, vy), c.swipeAnimationDuration)
     const position = this.top
+    const token = this.host.capture(position)
     const label = this.host.labelAt(position, direction)
     const animator = view.animate(duration, AnimationCurve.EaseOut, () => {
       view.setTranslation(ex, ey, 0)
@@ -416,6 +474,7 @@ export class Engine {
       x: ex,
       y: ey,
       rotation,
+      token,
     }
     this.flights.push(flight)
     this.top++
@@ -446,9 +505,9 @@ export class Engine {
     while (this.flights.length > 0 && this.flights[0]!.settled) {
       const done = this.flights.shift()!
       this.settled = done.position + 1
-      this.history.push({ position: done.position, direction: done.direction, x: done.x, y: done.y, rotation: done.rotation })
+      this.history.push({ position: done.position, direction: done.direction, x: done.x, y: done.y, rotation: done.rotation, token: done.token })
       if (this.history.length > HISTORY) this.history.shift()
-      this.host.onSettle(done.position, done.direction)
+      this.host.onSettle(done.position, done.direction, done.token)
       if (this.disposed) return
     }
     this.maybeIdle()

@@ -9,4 +9,5 @@ First release.
 - Ref: `swipeLeft`, `swipeRight`, `swipeTop`, `swipeBottom`, `swipeBack`, `jumpToCardIndex`, `getCardIndex`.
 - Finite and infinite decks, `onSwipedAll` with appending, `cards` changes tracked by `keyExtractor`.
 - One-axis mode for decks inside a ScrollView.
+- A `cards` change or a new `cardIndex` during a fly-out lands the flying cards and runs their callbacks, with the card that was swiped, instead of dropping them; the undo history follows the cards by key (found by the card swipe comparison).
 - Pure TypeScript, no native code. NitroUI 0.4.x, React 19.
