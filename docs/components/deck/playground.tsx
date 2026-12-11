@@ -237,7 +237,7 @@ export function Playground() {
 
         <Readout ref={readout} state={state} total={cards.length} infinite={config.infinite} />
         <p className="text-center text-xs text-fd-muted-foreground">
-          Drag or flick a card. Keys: <Kbd>←</Kbd> <Kbd>→</Kbd> <Kbd>↑</Kbd> <Kbd>↓</Kbd> swipe, <Kbd>Z</Kbd> undo, <Kbd>R</Kbd> restart.
+          Drag or flick a card, or swipe with two fingers on a trackpad. Keys: <Kbd>←</Kbd> <Kbd>→</Kbd> <Kbd>↑</Kbd> <Kbd>↓</Kbd> swipe, <Kbd>Z</Kbd> undo, <Kbd>R</Kbd> restart.
         </p>
       </section>
 

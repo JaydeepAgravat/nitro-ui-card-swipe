@@ -43,12 +43,12 @@ export function HeroDeck() {
   return (
     <div className="relative flex flex-col items-center">
       <Phone className="h-[640px] w-[330px]">
-        <div className="relative flex-1 px-4 pt-2" style={{ paddingBottom: 34 }} onPointerDown={() => setTouched(true)}>
+        <div className="relative flex-1 px-4 pt-2" style={{ paddingBottom: 34 }} onPointerDown={() => setTouched(true)} onWheel={() => setTouched(true)}>
           <WebDeck ref={deck} cards={cards} renderCard={renderCard} config={config} overlayLabels={labels} onEvent={onEvent} onState={setState} className="size-full" />
           {!touched ? (
             <div className="pointer-events-none absolute inset-x-0 top-6 flex justify-center">
               <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
-                <Hand className="size-3.5" /> Drag or flick me
+                <Hand className="size-3.5" /> Drag, flick or two-finger swipe
               </span>
             </div>
           ) : null}

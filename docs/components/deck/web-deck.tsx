@@ -115,6 +115,10 @@ export interface WebDeckProps<T> {
 const MAX_FLIGHTS = 2
 const HISTORY = 20
 const TAP_SLOP = 6
+/** `down.id` of a drag made by a trackpad's two-finger swipe (wheel events), not a pointer. */
+const WHEEL = -1
+/** A two-finger swipe has ended (fingers up and momentum done) once no wheel event came for this long. */
+const WHEEL_END_MS = 120
 const EASE_OUT = 'cubic-bezier(0, 0, 0.58, 1)'
 
 interface Flight {
@@ -382,6 +386,22 @@ export function WebDeck<T>({
 
   useEffect(() => publish(), [])
 
+  // A trackpad's two-finger swipe arrives as wheel events, not pointer events. React's onWheel is passive, and the
+  // listener must call preventDefault, or the browser takes a horizontal swipe as "go back".
+  const wheel = useRef<(ev: WheelEvent) => void>(() => {})
+  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wheelMuted = useRef(false)
+  useEffect(() => {
+    const el = container.current
+    if (el === null) return
+    const listener = (ev: WheelEvent) => wheel.current(ev)
+    el.addEventListener('wheel', listener, { passive: false })
+    return () => {
+      el.removeEventListener('wheel', listener)
+      if (wheelTimer.current !== null) clearTimeout(wheelTimer.current)
+    }
+  }, [])
+
   function placeDrag(x: number, y: number, vx: number, vy: number) {
     const e = engine.current
     const c = measure()
@@ -595,6 +615,82 @@ export function WebDeck<T>({
     springBack()
     if (!cancelled) emit('onSwipedAborted')
     // Renders that happened during the drag skipped the stack; put it right now.
+    sync()
+  }
+
+  wheel.current = (ev: WheelEvent) => {
+    const e = engine.current
+    const c = live.current.config
+    if (ev.ctrlKey) return // pinch to zoom
+    const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1
+    // Content follows the fingers (natural scrolling), so the card moves against the scroll delta.
+    const dx = -ev.deltaX * unit
+    const dy = -ev.deltaY * unit
+    const restartTimer = () => {
+      if (wheelTimer.current !== null) clearTimeout(wheelTimer.current)
+      wheelTimer.current = setTimeout(endWheel, WHEEL_END_MS)
+    }
+    // The momentum left over after a swipe ended early must not grab the next card.
+    if (wheelMuted.current) {
+      if (Math.abs(dx) > Math.abs(dy)) ev.preventDefault()
+      restartTimer()
+      return
+    }
+    let down = e.down
+    if (down !== null && down.id !== WHEEL) return // a pointer drag owns the card
+    if (down === null) {
+      // Only a mostly horizontal swipe grabs the card: vertical ones scroll the page.
+      if (!c.horizontalSwipe || Math.abs(dx) <= Math.abs(dy)) return
+      if (e.pendingBack !== null || !els.current.has(e.top)) return
+      const v = visual(e.top)
+      down = { id: WHEEL, pressX: 0, pressY: 0, originX: 0, originY: 0, started: true, x: v.tx, y: v.ty, samples: [], swiping: 0 }
+      e.down = down
+      // A card in its reset spring is caught where it is.
+      if (anims.current.has(e.top)) {
+        write(e.top, v)
+        for (let d = 1; d < c.stackSize; d++) {
+          if (els.current.has(e.top + d)) write(e.top + d, visual(e.top + d))
+        }
+      }
+      e.dragging = true
+      emit('onDragStart')
+    }
+    ev.preventDefault()
+    down.x += dx
+    if (c.verticalSwipe) down.y += dy
+    const now = performance.now()
+    down.samples.push({ t: now, x: down.x, y: down.y })
+    while (down.samples.length > 2 && now - down.samples[0]!.t > 100) down.samples.shift()
+    const { vx, vy } = velocity(down.samples, now)
+    placeDrag(down.x, down.y, vx, vy)
+    down.swiping++
+    emit('onSwiping', `${Math.round(down.x)}, ${Math.round(down.y)}`)
+    restartTimer()
+    // Momentum can carry the card far past the deck: once it is out, release now and ignore the rest.
+    if (Math.abs(down.x) >= measure().width) {
+      endWheel()
+      wheelMuted.current = true
+      restartTimer()
+    }
+  }
+
+  function endWheel() {
+    wheelTimer.current = null
+    wheelMuted.current = false
+    const e = engine.current
+    const down = e.down
+    if (down === null || down.id !== WHEEL) return
+    e.down = null
+    e.dragging = false
+    live.current.onDrag?.(null)
+    emit('onDragEnd')
+    // Velocity at the last event: the release is only seen after a quiet gap, when the live velocity is 0.
+    const last = down.samples[down.samples.length - 1]
+    const { vx, vy } = last === undefined ? { vx: 0, vy: 0 } : velocity(down.samples, last.t)
+    const direction = decide(down.x, down.y, vx, vy, measure())
+    if (direction !== null && commit(direction, down.x, down.y, vx, vy)) return
+    springBack()
+    emit('onSwipedAborted')
     sync()
   }
 
