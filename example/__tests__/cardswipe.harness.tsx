@@ -1,4 +1,4 @@
-import { afterEach, cleanup, describe, expect, it, render, waitFor } from 'nitro-ui-harness'
+import { afterEach, cleanup, describe, expect, it as harnessIt, render, waitFor } from 'nitro-ui-harness'
 import { Text, View, type ViewRef } from 'nitro-ui-renderer'
 import { CardSwipe, type CardSwipeProps, type CardSwipeRef } from 'nitro-ui-card-swipe'
 
@@ -10,8 +10,25 @@ interface Card {
 
 const cardsOf = (n: number, prefix = 'c'): Card[] => Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}` }))
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-/** Longer than any fly-out plus its settle check. */
-const SETTLE = 600
+/**
+ * How long the tests wait for cards in flight to settle. Measured on the device before the first test (see
+ * measureSettle), never below 600 ms: a debug build on a slow emulator can take longer than a fast simulator.
+ */
+let SETTLE = 600
+/** A test sleeps several SETTLE waits; this ceiling only matters when a test fails. */
+const TEST_TIMEOUT = 30_000
+let measured: Promise<void> | null = null
+/** Every test measures SETTLE first (once per run), inside its own timeout: hooks get only the run's default. */
+const it = (name: string, fn: () => void | Promise<void>) =>
+  harnessIt(
+    name,
+    async () => {
+      measured ??= measureSettle()
+      await measured
+      await fn()
+    },
+    TEST_TIMEOUT,
+  )
 
 type Partial_ = Partial<CardSwipeProps<Card>>
 
@@ -50,13 +67,35 @@ async function mount(props: Partial_ & { cards: readonly Card[] }) {
   )
   await waitFor(() => expect(deck).not.toBeNull())
   // Wait for layout, so commands have a size to work with.
+  const start = deck!.getCardIndex()
   await waitFor(() => expect(deck!.swipeRight()).toBe(true))
-  await sleep(SETTLE)
+  // The index moves at settle, not at release: wait for the warm-up swipe to land before the log is cleared.
+  await waitFor(() => expect(deck!.getCardIndex()).not.toBe(start), { timeout: TEST_TIMEOUT / 3 })
   deck!.jumpToCardIndex(props.cardIndex ?? 0)
   // A jump moves the window at the next render; commands before it return false.
   await sleep(50)
   log.length = 0
   return { deck: deck!, log, result }
+}
+
+async function measureSettle() {
+  // Time three swipes from release to settle on this device, and wait twice the slowest one from then on.
+  let deck: CardSwipeRef | null = null
+  await render(<Deck cards={cardsOf(10)} deckRef={(r) => (deck = r)} />)
+  await waitFor(() => expect(deck).not.toBeNull())
+  await waitFor(() => expect(deck!.swipeRight()).toBe(true))
+  await waitFor(() => expect(deck!.getCardIndex()).toBe(1), { timeout: 10_000, interval: 10 })
+  let slowest = 0
+  for (let i = 0; i < 3; i++) {
+    const index = deck!.getCardIndex()
+    await waitFor(() => expect(deck!.swipeRight()).toBe(true), { timeout: 10_000, interval: 10 })
+    const released = Date.now()
+    await waitFor(() => expect(deck!.getCardIndex()).toBe(index + 1), { timeout: 10_000, interval: 10 })
+    slowest = Math.max(slowest, Date.now() - released)
+  }
+  SETTLE = Math.max(SETTLE, Math.ceil(slowest * 2))
+  console.log(`release to settle: slowest ${slowest} ms, SETTLE ${SETTLE} ms`)
+  await cleanup()
 }
 
 afterEach(async () => {
